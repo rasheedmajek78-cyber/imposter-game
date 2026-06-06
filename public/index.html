@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Find the Imposter</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- HOME -->
+    <section id="screen-home" class="screen active">
+      <div class="logo">🕵️ <span>Find the Imposter</span></div>
+      <p class="tagline">Everyone gets the secret word — except one. Give clues, sniff out the faker.</p>
+      <div class="card">
+        <label>Your name</label>
+        <input id="name-input" maxlength="16" placeholder="e.g. Rasheed" autocomplete="off" />
+        <button id="btn-create" class="primary">Create Room</button>
+        <div class="divider"><span>or</span></div>
+        <div class="join-row">
+          <input id="code-input" maxlength="4" placeholder="CODE" autocomplete="off" />
+          <button id="btn-join">Join</button>
+        </div>
+        <p id="home-error" class="error"></p>
+      </div>
+      <p class="footnote">3+ players. Best with 5–10. Each player on their own phone.</p>
+    </section>
+
+    <!-- LOBBY -->
+    <section id="screen-lobby" class="screen">
+      <div class="room-head">
+        <div class="room-code-box">
+          <span class="label">Room code</span>
+          <span id="lobby-code" class="code">----</span>
+        </div>
+        <button id="btn-copy" class="ghost">Copy link</button>
+      </div>
+      <h2>Players <span id="player-count" class="muted"></span></h2>
+      <ul id="player-list" class="player-list"></ul>
+
+      <div id="host-controls" class="card hidden">
+        <h3>Settings <span class="muted">(host)</span></h3>
+
+        <label class="field-label" for="opt-language">Word List Language</label>
+        <select id="opt-language" class="select">
+          <option value="en">English</option>
+        </select>
+
+        <label class="field-label">Imposters</label>
+        <div id="opt-imposters" class="seg">
+          <button type="button" data-val="1" class="seg-btn active">1</button>
+          <button type="button" data-val="2" class="seg-btn">2</button>
+          <button type="button" data-val="3" class="seg-btn">3</button>
+        </div>
+
+        <label class="range-row">
+          <span>Max Rounds: <b id="opt-rounds-val">5</b></span>
+          <input type="range" id="opt-rounds" min="1" max="15" step="1" value="5" />
+        </label>
+        <label class="range-row">
+          <span>Turn Time: <b id="opt-clue-val">30</b>s</span>
+          <input type="range" id="opt-clue" min="10" max="90" step="5" value="30" />
+        </label>
+        <label class="range-row">
+          <span>Vote Time: <b id="opt-vote-val">60</b>s</span>
+          <input type="range" id="opt-vote" min="15" max="120" step="5" value="60" />
+        </label>
+
+        <label class="check-row"><input type="checkbox" id="opt-hint" checked /> <span>Imposter Hint</span></label>
+        <label class="check-row"><input type="checkbox" id="opt-anon" /> <span>Anonymous Imposters</span></label>
+        <label class="check-row"><input type="checkbox" id="opt-randomtie" /> <span>Random on Tie</span></label>
+        <label class="check-row"><input type="checkbox" id="opt-caughtguess" /> <span>Caught Imposter Last Guess</span></label>
+        <label class="range-row" id="caught-guess-row">
+          <span>Last Guess Time: <b id="opt-caughtsecs-val">20</b>s</span>
+          <input type="range" id="opt-caughtsecs" min="5" max="60" step="5" value="20" />
+        </label>
+
+        <label class="field-label">Tiebreaker Winner</label>
+        <div id="opt-tiebreak" class="seg">
+          <button type="button" data-val="innocent" class="seg-btn active">Innocent</button>
+          <button type="button" data-val="imposter" class="seg-btn">Imposter</button>
+        </div>
+
+        <button id="btn-start" class="primary">Start Game</button>
+        <p id="lobby-hint" class="muted small"></p>
+        <button id="btn-solo" class="solo-btn">🤖 Solo test — add bots &amp; start</button>
+        <div class="bot-row">
+          <button id="btn-add-bot" class="ghost">+ Add test bot</button>
+          <button id="btn-remove-bot" class="ghost">– Remove bot</button>
+        </div>
+        <p class="muted small" style="text-align:center">Bots auto-play so you can simulate a full game solo.</p>
+      </div>
+      <p id="waiting-host" class="muted hidden">Waiting for the host to start…</p>
+      <div id="lobby-settings-readonly" class="card hidden"></div>
+    </section>
+
+    <!-- ROLE -->
+    <section id="screen-role" class="screen">
+      <h2 id="role-title">Your secret</h2>
+      <div id="role-card" class="role-card">
+        <div id="role-word" class="role-word"></div>
+        <div id="role-sub" class="role-sub"></div>
+      </div>
+      <p class="muted small">Memorize it. Give clues that prove you know it — without saying it.</p>
+      <button id="btn-role-ready" class="primary">Got it</button>
+    </section>
+
+    <!-- CLUES -->
+    <section id="screen-clue" class="screen">
+      <div class="phase-head">
+        <span class="phase-tag">Clue phase</span>
+        <span id="turn-counter" class="muted"></span>
+      </div>
+      <div id="timer-bar"><div id="timer-fill"></div></div>
+      <div id="clue-imp-hint" class="imp-hint hidden"></div>
+      <div id="spectate-clue" class="spectate hidden">💀 You were eliminated — spectating.</div>
+      <div id="turn-status" class="turn-status"></div>
+
+      <div id="clue-input-wrap" class="card hidden">
+        <label>Your one-word clue</label>
+        <input id="clue-input" maxlength="24" placeholder="one word…" autocomplete="off" />
+        <button id="btn-clue" class="primary">Submit clue</button>
+      </div>
+
+      <h3>Clues so far</h3>
+      <ul id="clue-list" class="clue-list"></ul>
+    </section>
+
+    <!-- VOTE -->
+    <section id="screen-vote" class="screen">
+      <div class="phase-head"><span class="phase-tag vote">Vote</span></div>
+      <div id="vote-timer-bar"><div id="vote-timer-fill"></div></div>
+      <div id="vote-imp-hint" class="imp-hint hidden"></div>
+      <div id="spectate-vote" class="spectate hidden">💀 You were eliminated — spectating.</div>
+      <p class="muted">Who's the imposter? Tap a player to vote them out. <span id="vote-progress"></span></p>
+      <ul id="vote-clues" class="clue-list vote-list"></ul>
+      <p id="vote-done" class="muted hidden">Vote locked in. Waiting for others…</p>
+    </section>
+
+    <!-- RESULTS / GAME OVER -->
+    <section id="screen-results" class="screen">
+      <p id="result-round" class="round-pill"></p>
+      <div id="result-banner" class="result-banner"></div>
+      <div id="reveal-card" class="reveal-card"></div>
+      <h3 id="breakdown-heading">Round breakdown</h3>
+      <ul id="result-list" class="clue-list"></ul>
+      <div id="score-section">
+        <h3 id="score-heading">Scores</h3>
+        <ul id="score-list" class="player-list"></ul>
+      </div>
+      <button id="btn-next" class="primary hidden">Next Round</button>
+      <button id="btn-restart" class="primary hidden">Play Again</button>
+      <p id="waiting-next" class="muted hidden">Waiting for the host…</p>
+    </section>
+
+    <!-- Caught-imposter LAST GUESS modal (only the eliminated imposter sees this) -->
+    <div id="lastguess-modal" class="modal hidden">
+      <div class="modal-card">
+        <h3 style="margin-top:0">⚡ Last guess!</h3>
+        <p class="muted small">You were voted out — guess the secret word verbatim and the imposters still win.</p>
+        <div id="lastguess-bar" class="lastguess-bar"><div id="lastguess-fill"></div></div>
+        <input id="lastguess-input" maxlength="40" placeholder="the word…" autocomplete="off" />
+        <div class="modal-actions">
+          <button id="lastguess-submit" class="primary" style="margin-top:0;width:100%">Guess</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner everyone sees while the caught imposter is guessing -->
+    <div id="lastguess-pending" class="lastguess-pending hidden">
+      <div class="lastguess-pending-inner">
+        <b id="lastguess-pending-name"></b> was caught — they're trying one last guess…
+        <div class="lastguess-bar"><div id="lastguess-pending-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Imposter "guess the word" floating button + modal -->
+    <button id="guess-fab" class="guess-fab hidden">🎯 Guess word</button>
+    <div id="guess-modal" class="modal hidden">
+      <div class="modal-card">
+        <h3 style="margin-top:0">Guess the secret word</h3>
+        <p class="muted small">Nail it exactly and the imposters win instantly. Wrong guesses stay private — nobody's told.</p>
+        <input id="guess-input" maxlength="40" placeholder="the word…" autocomplete="off" />
+        <p id="guess-feedback" class="error"></p>
+        <div class="modal-actions">
+          <button id="guess-cancel" class="ghost">Cancel</button>
+          <button id="guess-submit" class="primary" style="margin-top:0;width:auto">Guess</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>

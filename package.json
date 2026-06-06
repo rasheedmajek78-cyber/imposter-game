@@ -1,0 +1,21 @@
+{
+  "name": "imposter-game",
+  "version": "1.0.0",
+  "description": "Find the Imposter - a multiplayer word party game with room codes, relating hints, and no repeating words.",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-e2e.js && node test-solo.js && node test-features.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.7.5"
+  }
+}
