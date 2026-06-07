@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pastel Cozy — Preview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fff5fa;
+      --card: #ffffff;
+      --primary: #f48fb1;
+      --primary-dark: #e91e63;
+      --lavender: #c8b6ff;
+      --mint: #a8e6cf;
+      --yellow: #ffe5a0;
+      --text: #5a3d52;
+      --muted: #a78ba0;
+      --line: #f3e0eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Quicksand", sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(circle at 10% 10%, #fcd4e0 0%, transparent 40%),
+                        radial-gradient(circle at 90% 90%, #e0d4ff 0%, transparent 40%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 14px 60px;
+      font-weight: 600;
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; max-width: 540px; margin: 0 auto 24px; }
+    .nav a { color: var(--primary-dark); text-decoration: none; font-size: 14px; font-weight: 700; }
+    h1.style-name { font-family: "Fredoka"; font-weight: 700; font-size: 22px; color: var(--primary-dark); margin: 0; }
+    .container { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+    .screen-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; padding-left: 4px; }
+
+    .card { background: var(--card); border-radius: 24px; padding: 20px; box-shadow: 0 8px 24px rgba(255,143,177,0.15); }
+    .phase-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+    .tag { font-family: "Fredoka"; font-size: 13px; padding: 8px 16px; background: var(--lavender); color: #fff; border-radius: 999px; font-weight: 700; box-shadow: 0 4px 8px rgba(200,182,255,0.4); }
+    .tag.vote { background: var(--yellow); color: #8b6f00; }
+    .turn-counter { color: var(--muted); font-size: 13px; }
+    .end-btn { background: #fde0e7; border: none; color: var(--primary-dark); font-size: 12px; padding: 6px 12px; border-radius: 999px; font-weight: 700; }
+    .timer-bar { height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+    .timer-fill { height: 100%; width: 65%; background: linear-gradient(90deg, var(--mint), var(--yellow)); border-radius: 999px; }
+    .role-bar { padding: 14px 16px; background: linear-gradient(135deg, #d9f5e6, #ffffff); border: 2px solid var(--mint); border-radius: 16px; margin-bottom: 16px; font-size: 14px; }
+    .role-bar.imp { background: linear-gradient(135deg, #fce0e8, #ffffff); border-color: var(--primary); }
+    .role-bar b { color: var(--primary-dark); }
+    .turn-status { text-align: center; color: var(--primary-dark); font-family: "Fredoka"; font-size: 16px; margin: 14px 0; }
+    .clue-input-box { padding: 18px; background: linear-gradient(135deg, #fff0f5, #ffffff); border-radius: 18px; margin-bottom: 18px; border: 2px solid var(--line); }
+    .clue-input-box label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+    .clue-input-box input { width: 100%; background: #fff; border: 2px solid var(--line); color: var(--text); font-family: inherit; font-size: 17px; padding: 14px 16px; margin-top: 10px; border-radius: 14px; }
+    .clue-input-box button { width: 100%; background: linear-gradient(180deg, var(--primary), var(--primary-dark)); color: #fff; font-family: "Fredoka"; font-size: 16px; padding: 14px; border: none; border-radius: 14px; margin-top: 14px; font-weight: 700; box-shadow: 0 6px 16px rgba(244,143,177,0.4); }
+    h3 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 22px 0 12px; padding-left: 4px; }
+    .clue-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+    .clue-list li { padding: 14px 18px; background: var(--card); border-radius: 16px; box-shadow: 0 2px 8px rgba(255,143,177,0.1); display: flex; justify-content: space-between; align-items: center; }
+    .clue-list li .word { color: var(--primary-dark); font-weight: 700; }
+    .clue-list li .pending { color: var(--muted); font-style: italic; }
+    .clue-list li.ring { box-shadow: 0 0 0 3px var(--primary), 0 8px 20px rgba(244,143,177,0.35); background: linear-gradient(135deg, #fff0f5, #ffffff); position: relative; animation: bounce 1.8s ease-in-out infinite; }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+    .clue-list li.ring .pending { color: var(--primary-dark); font-style: normal; font-weight: 700; }
+    .clue-list li.ring::after { content: "💖"; position: absolute; right: -6px; top: -6px; font-size: 18px; }
+    .skip-btn { width: 100%; margin-top: 12px; background: #fff; border: 2px dashed var(--primary); color: var(--primary-dark); padding: 14px; font-family: "Fredoka"; font-size: 14px; border-radius: 14px; font-weight: 700; }
+
+    /* Vote rows */
+    .vote-row { padding: 14px 18px; background: var(--card); border-radius: 16px; box-shadow: 0 2px 8px rgba(255,143,177,0.1); display: flex; flex-direction: column; gap: 6px; }
+    .vote-row.self { opacity: 0.55; }
+    .name-row { display: flex; justify-content: space-between; align-items: center; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip { font-size: 11px; padding: 3px 10px; background: var(--lavender); color: #fff; border-radius: 999px; font-weight: 700; }
+    .chip .pos { opacity: 0.7; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html">← back</a>
+    <h1 class="style-name">🌸 PASTEL COZY</h1>
+    <a href="/">real game</a>
+  </div>
+
+  <div class="container">
+
+    <!-- Clue phase -->
+    <section>
+      <div class="screen-label">Clue phase</div>
+      <div class="phase-head">
+        <span class="tag">Clue phase</span>
+        <span class="turn-counter">Round 1 · Turn 3/4</span>
+        <button class="end-btn">🛑 End</button>
+      </div>
+      <div class="timer-bar"><div class="timer-fill"></div></div>
+      <div class="role-bar">✅ You're <b>INNOCENT</b> — your word: <b>Astronaut</b></div>
+      <div class="turn-status">✨ Your turn — type a clue below ✨</div>
+      <div class="clue-input-box">
+        <label>Your one-word clue</label>
+        <input placeholder="one word..." />
+        <button>Submit clue 💌</button>
+      </div>
+      <h3>Clues so far</h3>
+      <ul class="clue-list">
+        <li><span>RoboClue</span><span class="word">launch</span></li>
+        <li><span>Botley</span><span class="word">space</span></li>
+        <li class="ring"><span>rash kash (you)</span><span class="pending">thinking…</span></li>
+        <li><span>momu</span><span class="pending">thinking…</span></li>
+      </ul>
+      <button class="skip-btn">⏭️ Skip current player (AFK)</button>
+    </section>
+
+    <!-- Vote phase -->
+    <section>
+      <div class="screen-label">Vote phase</div>
+      <div class="phase-head">
+        <span class="tag vote">Vote 🗳️</span>
+        <button class="end-btn">🛑 End</button>
+      </div>
+      <div class="timer-bar"><div class="timer-fill" style="width:80%"></div></div>
+      <div class="role-bar">✅ You're <b>INNOCENT</b> — your word: <b>Astronaut</b></div>
+      <p style="text-align:center;color:var(--muted)">Who's the imposter? Tap a player to vote them out 💖</p>
+      <ul class="clue-list" style="gap:10px">
+        <li class="vote-row">
+          <div class="name-row"><span>RoboClue</span></div>
+          <div class="chips"><span class="chip">R1: launch <span class="pos">(1st)</span></span></div>
+        </li>
+        <li class="vote-row">
+          <div class="name-row"><span>Botley</span></div>
+          <div class="chips"><span class="chip">R1: space <span class="pos">(2nd)</span></span></div>
+        </li>
+        <li class="vote-row self">
+          <div class="name-row"><span>rash kash (you)</span></div>
+          <div class="chips"><span class="chip">R1: rocket <span class="pos">(3rd)</span></span></div>
+        </li>
+        <li class="vote-row">
+          <div class="name-row"><span>momu</span></div>
+          <div class="chips"><span class="chip">R1: moon <span class="pos">(4th)</span></span></div>
+        </li>
+      </ul>
+      <button class="skip-btn">⏭️ Skip — don't vote anyone</button>
+      <button class="skip-btn" style="border-color:var(--lavender);color:#6b4ec7">⚡ Finish vote now (host)</button>
+    </section>
+
+  </div>
+</body>
+</html>

@@ -11,10 +11,12 @@ let state = {
   phase: "home",
   players: [],
   options: {},
-  myRole: null,        // { isImposter, word, hint, category }
-  currentTurnId: null,
-  timerInterval: null,
+  myRole: null,        // { isImposter, word, hint, category, ... }
+  lastTurn: null,      // most recent turn payload (used to redraw after the role card)
+  voteCast: {},        // { playerId: true } — who has voted this round (host AFK-skip)
+  awaitingRole: false, // hold on the role card until the player taps "Got it"
 };
+let hasJoined = false; // becomes true after the first successful create/join
 
 // ── Helpers ────────────────────────────────────────────────
 const $ = (id) => document.getElementById(id);
@@ -29,8 +31,6 @@ function show(screen) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
   $("screen-" + screen).classList.add("active");
   state.phase = screen;
-  // The guess button only belongs on the clue/vote screens.
-  if (screen !== "clue" && screen !== "vote") $("guess-fab").classList.add("hidden");
 }
 
 function savePid(id) {
@@ -49,6 +49,8 @@ $("btn-create").onclick = () => {
   socket.emit("create", { name, persistId: playerId }, (res) => {
     if (res && res.ok) {
       savePid(res.playerId);
+      localStorage.setItem("imposter_room", res.code);
+      hasJoined = true;
       setHomeError("");
     }
   });
@@ -68,6 +70,8 @@ function doJoin() {
   socket.emit("join", { code, name, persistId: playerId }, (res) => {
     if (res && res.ok) {
       savePid(res.playerId);
+      localStorage.setItem("imposter_room", res.code);
+      hasJoined = true;
       setHomeError("");
     } else {
       setHomeError((res && res.error) || "Could not join.");
@@ -99,10 +103,10 @@ bindSlider("opt-rounds", "opt-rounds-val");
 bindSlider("opt-clue", "opt-clue-val");
 bindSlider("opt-vote", "opt-vote-val");
 bindSlider("opt-caughtsecs", "opt-caughtsecs-val");
-$("opt-hint").onchange = pushOptions;
 $("opt-anon").onchange = pushOptions;
 $("opt-randomtie").onchange = pushOptions;
 $("opt-language").onchange = pushOptions;
+$("opt-showvoters").onchange = pushOptions;
 $("opt-caughtguess").onchange = () => { syncCaughtGuessRow(); pushOptions(); };
 function syncCaughtGuessRow() {
   // Hide the timer slider unless the feature is on.
@@ -121,6 +125,7 @@ function bindSegmented(containerId) {
 }
 bindSegmented("opt-imposters");
 bindSegmented("opt-tiebreak");
+bindSegmented("opt-difficulty");
 const segValue = (containerId) =>
   $(containerId).querySelector(".seg-btn.active")?.dataset.val;
 
@@ -131,11 +136,12 @@ function pushOptions() {
     rounds: parseInt($("opt-rounds").value, 10),
     clueSeconds: parseInt($("opt-clue").value, 10),
     voteSeconds: parseInt($("opt-vote").value, 10),
-    imposterHint: $("opt-hint").checked,
+    hintDifficulty: segValue("opt-difficulty"),
     anonymousImposters: $("opt-anon").checked,
     randomOnTie: $("opt-randomtie").checked,
     caughtImposterGuess: $("opt-caughtguess").checked,
     caughtGuessSeconds: parseInt($("opt-caughtsecs").value, 10),
+    showVoters: $("opt-showvoters").checked,
     tiebreakerWinner: segValue("opt-tiebreak"),
   });
 }
@@ -153,6 +159,7 @@ function renderLobby() {
   list.innerHTML = "";
   state.players.forEach((p) => {
     const li = document.createElement("li");
+    li.className = "clickable";
     li.innerHTML = `<span class="who">
         <span class="dot ${p.connected ? "" : "off"}"></span>
         <span>${escapeHtml(p.name)}</span>
@@ -160,9 +167,11 @@ function renderLobby() {
         ${p.isBot ? '<span class="badge" style="background:var(--warn);color:#2a1c00">BOT</span>' : ""}
         ${p.id === playerId ? '<span class="badge" style="background:var(--card2)">YOU</span>' : ""}
       </span>
-      <span class="score-pill">${p.score} pts</span>`;
+      <span class="score-pill">${p.stats ? p.stats.points : p.score} pts</span>`;
+    li.onclick = () => showStats(p);
     list.appendChild(li);
   });
+  renderLeaderboard();
 
   const botCount = state.players.filter((p) => p.isBot).length;
   if ($("btn-remove-bot")) $("btn-remove-bot").disabled = botCount === 0;
@@ -180,9 +189,10 @@ function renderLobby() {
     $("opt-rounds").value = o.rounds; $("opt-rounds-val").textContent = o.rounds;
     $("opt-clue").value = o.clueSeconds; $("opt-clue-val").textContent = o.clueSeconds;
     $("opt-vote").value = o.voteSeconds; $("opt-vote-val").textContent = o.voteSeconds;
-    $("opt-hint").checked = !!o.imposterHint;
+    setSegmented("opt-difficulty", o.hintDifficulty || "medium");
     $("opt-anon").checked = !!o.anonymousImposters;
     $("opt-randomtie").checked = !!o.randomOnTie;
+    $("opt-showvoters").checked = !!o.showVoters;
     $("opt-caughtguess").checked = !!o.caughtImposterGuess;
     $("opt-caughtsecs").value = o.caughtGuessSeconds || 20;
     $("opt-caughtsecs-val").textContent = o.caughtGuessSeconds || 20;
@@ -202,8 +212,9 @@ function renderLobby() {
         <span>Rounds</span><b>${o.rounds}</b>
         <span>Turn time</span><b>${o.clueSeconds}s</b>
         <span>Vote time</span><b>${o.voteSeconds}s</b>
-        <span>Imposter hint</span><b>${o.imposterHint ? "On" : "Off"}</b>
+        <span>Hint difficulty</span><b>${(o.hintDifficulty || "medium").replace(/^./, (c) => c.toUpperCase())}</b>
         <span>Anonymous imposters</span><b>${o.anonymousImposters ? "On" : "Off"}</b>
+        <span>Show voters</span><b>${o.showVoters ? "On" : "Off (anonymous)"}</b>
         <span>Caught last guess</span><b>${o.caughtImposterGuess ? `${o.caughtGuessSeconds}s` : "Off"}</b>
         <span>Tie</span><b>${o.randomOnTie ? "Random pick" : (o.tiebreakerWinner === "imposter" ? "Imposter wins" : "Innocent wins")}</b>
       </div>`;
@@ -215,6 +226,91 @@ function setSegmented(containerId, val) {
     b.classList.toggle("active", b.dataset.val === val);
   });
 }
+
+// Top 5 players by points across all games in this session.
+function renderLeaderboard() {
+  const container = $("leaderboard");
+  const list = $("leaderboard-list");
+  if (!container || !list) return;
+  const ranked = [...(state.players || [])]
+    .filter((p) => p.stats && (p.stats.gamesPlayed > 0 || p.stats.points > 0))
+    .sort((a, b) => b.stats.points - a.stats.points);
+  if (ranked.length === 0) { container.classList.add("hidden"); return; }
+  container.classList.remove("hidden");
+  list.innerHTML = "";
+  ranked.slice(0, 5).forEach((p, i) => {
+    const li = document.createElement("li");
+    li.className = "clickable";
+    const medal = ["🥇","🥈","🥉","4","5"][i] || (i + 1);
+    li.innerHTML = `<span class="who"><span>${medal}</span><span>${escapeHtml(p.name)}</span>${p.id === playerId ? '<span class="badge" style="background:var(--card2)">YOU</span>' : ""}</span>
+      <span class="score-pill">${p.stats.points} pts</span>`;
+    li.onclick = () => showStats(p);
+    list.appendChild(li);
+  });
+}
+
+// Click any player name → full session stats popup (+ admin actions for host).
+function showStats(p) {
+  if (!p || !p.stats) return;
+  const s = p.stats;
+  const totalVotes = s.correctVotes + s.wrongVotes;
+  const accuracy = totalVotes ? Math.round((s.correctVotes / totalVotes) * 100) : null;
+  $("stats-name").textContent = p.name + (p.id === playerId ? " (you)" : "");
+
+  $("stats-body").innerHTML = `
+    <span>Points</span><b class="big">${s.points}</b>
+    <span>Games played</span><b>${s.gamesPlayed}</b>
+    <span>Innocent wins</span><b>${s.innocentWins}</b>
+    <span>Imposter wins</span><b>${s.imposterWins}</b>
+    <span>Times caught (as imposter)</span><b>${s.timesCaught}</b>
+    <span>Correct votes</span><b>${s.correctVotes}</b>
+    <span>Wrong votes</span><b>${s.wrongVotes}</b>
+    <span>Skipped</span><b>${s.skipVotes}</b>
+    <span>Voting accuracy</span><b>${accuracy === null ? "—" : accuracy + "%"}</b>
+    <span>Last-guess steals ⚡</span><b>${s.lastGuessSteals}</b>`;
+
+  // Host-only admin actions for OTHER human players.
+  const adminEl = $("stats-admin");
+  const showAdmin = isHost() && p.id !== playerId && !p.isBot;
+  adminEl.classList.toggle("hidden", !showAdmin);
+  if (showAdmin) {
+    const inClue = state.phase === "clue";
+    const inVote = state.phase === "vote";
+    const liveGame = inClue || inVote;
+    const isCurrentTurn = inClue && state.lastTurn && state.lastTurn.currentId === p.id;
+    // "Hasn't voted yet" — based on the room snapshot we last saw at vote start.
+    const hasVoted = state.voteCast && state.voteCast[p.id] !== undefined;
+    const canSkipVote = inVote && !p.eliminated && !hasVoted;
+    let buttons = `<h4>Host actions</h4>`;
+    if (isCurrentTurn) buttons += `<button data-act="skip-turn">⏭️ Skip ${escapeHtml(p.name)}'s clue turn</button>`;
+    if (canSkipVote) buttons += `<button data-act="skip-vote">⏭️ Skip ${escapeHtml(p.name)}'s vote (AFK)</button>`;
+    buttons += `<button data-act="transfer">👑 Make host</button>`;
+    buttons += `<button data-act="kick" class="danger">🚫 Kick ${escapeHtml(p.name)}</button>`;
+    if (liveGame) buttons += `<button data-act="end" class="danger">🛑 End the current game</button>`;
+    adminEl.innerHTML = buttons;
+    adminEl.querySelectorAll("[data-act]").forEach((btn) => {
+      btn.onclick = () => {
+        const act = btn.dataset.act;
+        if (act === "skip-turn") socket.emit("admin-skip");
+        else if (act === "skip-vote") socket.emit("admin-skip-vote", { targetId: p.id });
+        else if (act === "transfer") socket.emit("admin-transfer", { targetId: p.id });
+        else if (act === "kick") {
+          if (confirm(`Kick ${p.name}? They'll be removed from the room.`)) socket.emit("admin-kick", { targetId: p.id });
+          else return;
+        } else if (act === "end") {
+          if (confirm("End the current game and return everyone to the lobby?")) socket.emit("admin-end-game");
+          else return;
+        }
+        $("stats-modal").classList.add("hidden");
+      };
+    });
+  } else {
+    adminEl.innerHTML = "";
+  }
+
+  $("stats-modal").classList.remove("hidden");
+}
+$("stats-close").onclick = () => $("stats-modal").classList.add("hidden");
 
 // ── Socket events ──────────────────────────────────────────
 socket.on("room", (data) => {
@@ -237,20 +333,29 @@ socket.on("room", (data) => {
 // Am I currently eliminated / an imposter?
 function amEliminated() { const m = me(); return !!(m && m.eliminated); }
 function amImposter() { return !!(state.myRole && state.myRole.isImposter); }
-function updateGuessFab() {
-  const show = (state.phase === "clue" || state.phase === "vote") && amImposter() && !amEliminated();
-  $("guess-fab").classList.toggle("hidden", !show);
-}
 
 socket.on("role", (role) => {
   state.myRole = role;
-  state.awaitingRole = true; // hold on the role card until the player taps "Got it"
-  renderRole();
-  show("role");
+  // Only force the role-card interstitial when we're transitioning into the
+  // game for the first time (from home or lobby). On a mid-game reconnect the
+  // server re-sends the role, and we DON'T want to yank the player back to
+  // a role-card screen — that would also block renderTurn from re-showing
+  // the clue input and lock their UI.
+  const fresh = state.phase === "home" || state.phase === "lobby";
+  if (fresh) {
+    state.awaitingRole = true;
+    renderRole();
+    show("role");
+  } else {
+    state.awaitingRole = false;
+    renderRoleReminder();
+    // If we already have the latest turn, re-render the current screen so the
+    // input or vote list comes back instantly after a reconnect.
+    if (state.phase === "clue" && state.lastTurn) renderTurn(state.lastTurn);
+  }
 });
 
 socket.on("turn", (data) => {
-  state.currentTurnId = data.currentId;
   state.lastTurn = data;
   // Don't yank the player off the role card before they've read it.
   if (state.awaitingRole) return;
@@ -267,12 +372,18 @@ socket.on("vote-start", (data) => {
 
 socket.on("vote-progress", (data) => {
   $("vote-progress").textContent = `(${data.voted}/${data.total} voted)`;
+  // Track who has voted so the host's "Skip their vote (AFK)" admin action
+  // appears only for players who haven't voted yet.
+  state.voteCast = {};
+  (data.votedIds || []).forEach((id) => { state.voteCast[id] = true; });
 });
 
 socket.on("results", (data) => {
   state.awaitingRole = false;
   stopTimer();
-  renderResults(data);
+  // Wrap render so a single DOM error can't freeze the game between rounds.
+  try { renderResults(data); }
+  catch (err) { console.error("renderResults failed:", err); }
   show("results");
 });
 
@@ -320,18 +431,29 @@ function renderTurn(data) {
   $("spectate-clue").classList.toggle("hidden", !elim);
   const mine = data.currentId === playerId && !elim;
   const status = $("turn-status");
+  const wrap = $("clue-input-wrap");
   if (mine) {
-    status.innerHTML = `<span class="me">Your turn — give a clue!</span>`;
-    $("clue-input-wrap").classList.remove("hidden");
+    status.innerHTML = `<span class="me">Your turn — tap the box below and type a clue.</span>`;
+    // Belt and braces: clear the hidden class AND any stale inline style so a
+    // previous submitClue() or a leftover display:none can't keep the input
+    // hidden when it's our turn again.
+    wrap.classList.remove("hidden");
+    wrap.style.removeProperty("display");
     $("clue-input").value = "";
-    setTimeout(() => $("clue-input").focus(), 50);
+    $("imp-clue-tip").classList.toggle("hidden", !amImposter());
   } else {
     status.innerHTML = elim ? "" : `Waiting on <b>${escapeHtml(nameOf(data.currentId))}</b>…`;
-    $("clue-input-wrap").classList.add("hidden");
+    wrap.classList.add("hidden");
   }
   renderClueList(data.clues);
   renderRoleReminder();
-  updateGuessFab();
+  // End-game button + Skip-current-turn button are visible to the host during
+  // the clue phase. Skip is only meaningful when the current player hasn't yet
+  // submitted their clue.
+  const host = isHost();
+  $("btn-end-game-clue").classList.toggle("hidden", !host);
+  const curUnsubmitted = data.currentId && data.clues[data.currentId] === undefined;
+  $("btn-skip-current-turn").classList.toggle("hidden", !host || !curUnsubmitted);
   startTimer(data.deadlineTs, state.options.clueSeconds);
 }
 
@@ -366,18 +488,27 @@ function renderRoleReminder() {
 function renderClueList(clues) {
   const list = $("clue-list");
   list.innerHTML = "";
-  // Only players still alive give clues this round.
-  state.players
-    .filter((p) => p.connected && !p.eliminated)
-    .forEach((p) => {
-      const given = clues[p.id];
-      const li = document.createElement("li");
-      li.innerHTML = `<span>${escapeHtml(p.name)}${p.id === playerId ? " (you)" : ""}</span>
-        <span class="${given !== undefined ? "clue-word" : "pending"}">${
-          given !== undefined ? escapeHtml(given) : "thinking…"
-        }</span>`;
-      list.appendChild(li);
-    });
+  // Render in TURN order so top-to-bottom matches the play order — position 1
+  // is always the first to clue, position 2 second, etc. Still-in-game-but-
+  // disconnected players also appear (greyed out) so it's obvious why a round
+  // may have proceeded differently than expected.
+  const order = (state.lastTurn && state.lastTurn.turnOrder) || [];
+  const currentId = state.lastTurn && state.lastTurn.currentId;
+  const byId = Object.fromEntries(state.players.map((p) => [p.id, p]));
+  for (const pid of order) {
+    const p = byId[pid];
+    if (!p || p.eliminated) continue;
+    const given = clues[p.id];
+    const li = document.createElement("li");
+    if (pid === currentId && given === undefined) li.classList.add("current-turn");
+    if (!p.connected) li.classList.add("offline");
+    const offlineTag = p.connected ? "" : ' <span class="offline-tag">🔌 offline</span>';
+    li.innerHTML = `<span>${escapeHtml(p.name)}${p.id === playerId ? " (you)" : ""}${offlineTag}</span>
+      <span class="${given !== undefined ? "clue-word" : "pending"}">${
+        given !== undefined ? escapeHtml(given) : "thinking…"
+      }</span>`;
+    list.appendChild(li);
+  }
 }
 
 $("btn-clue").onclick = submitClue;
@@ -419,24 +550,40 @@ function stopTimer(fillId) {
 let myVote = null;
 function renderVote(data) {
   myVote = null;
+  state.voteCast = {}; // reset per round
+  state.clueHistory = data.clueHistory || {}; // remember across vote-progress updates
   renderRoleReminder();
   const elim = amEliminated();
   $("spectate-vote").classList.toggle("hidden", !elim);
   $("vote-done").classList.add("hidden");
   $("vote-progress").textContent = "";
-  updateGuessFab();
   startTimer(data.deadlineTs, data.voteSeconds, "vote-timer-fill");
 
-  // One clickable list of living players + their clue. Tap one to vote them out.
+  // Vote-skip is permanent; only hide it from spectators.
+  $("btn-skip-vote").classList.toggle("hidden", elim);
+  // End-game button + Finish-vote-now button are visible to the host.
+  $("btn-end-game-vote").classList.toggle("hidden", !isHost());
+  $("btn-finish-vote").classList.toggle("hidden", !isHost());
+
+  // Render list in the order the server sends (which mirrors the round's
+  // clue turn order — top is the first player to have clued).
   const list = $("vote-clues");
   list.innerHTML = "";
   data.players.forEach((p) => {
     const isMe = p.id === playerId;
-    const clue = data.clues[p.id] !== undefined ? data.clues[p.id] : "—";
     const li = document.createElement("li");
     li.className = "vote-row" + (isMe ? " self" : "");
-    li.innerHTML = `<span>${escapeHtml(p.name)}${isMe ? " (you)" : ""}</span>
-      <span class="clue-word">${escapeHtml(clue)}</span>`;
+    // Cumulative history: e.g. "R1: underwater (3rd) · R2: dumbbell (1st)"
+    const history = (data.clueHistory && data.clueHistory[p.id]) || [];
+    const historyHtml = history.length
+      ? `<div class="vote-history">${history
+          .map((h) => {
+            const pos = h.position ? ` <span class="hist-pos">(${ordinal(h.position)})</span>` : "";
+            return `<span class="hist-chip">R${h.round}: ${escapeHtml(h.clue)}${pos}</span>`;
+          })
+          .join("")}</div>`
+      : "";
+    li.innerHTML = `<span class="vote-row-main"><span>${escapeHtml(p.name)}${isMe ? " (you)" : ""}</span>${historyHtml}</span>`;
     if (!isMe && !elim) {
       li.onclick = () => {
         myVote = p.id;
@@ -452,7 +599,6 @@ function renderVote(data) {
 
 // ── Results ────────────────────────────────────────────────
 function renderResults(data) {
-  $("guess-modal").classList.add("hidden");
   if (data.type === "gameover") renderGameOver(data);
   else renderRoundResult(data);
 }
@@ -523,20 +669,50 @@ function renderGameOver(data) {
 function renderBreakdown(data, impIds) {
   const list = $("result-list");
   list.innerHTML = "";
-  const votes = data.votes || {};
+  const votes = data.votes; // null when host disabled showVoters
   const clues = data.clues || {};
+  const playerById = Object.fromEntries(data.players.map((p) => [p.id, p]));
+  // Voter tags per target — only when showVoters is on.
+  const votersByTarget = {};
+  if (votes) {
+    for (const voterId in votes) {
+      const t = votes[voterId];
+      if (t === "__skip__") continue;
+      (votersByTarget[t] = votersByTarget[t] || []).push(voterId);
+    }
+  }
+  // Count votes per target from the tally (works whether or not voters are visible).
+  const tally = data.tally || {};
   data.players.forEach((p) => {
-    const votesGot = Object.values(votes).filter((v) => v === p.id).length;
+    const votesGot = tally[p.id] || 0;
     const isImp = impIds.includes(p.id);
     const li = document.createElement("li");
+    li.classList.add("clickable");
     if (p.eliminated) li.classList.add("eliminated");
     const clue = clues[p.id] !== undefined ? clues[p.id] : "—";
+    let voterTags = "";
+    if (votes && votersByTarget[p.id]) {
+      voterTags = `<div class="voter-tags">` +
+        votersByTarget[p.id].map((vid) => `<span class="voter-tag">${escapeHtml((playerById[vid] || {}).name || "?")}</span>`).join("") +
+        `</div>`;
+    }
     li.innerHTML = `<span class="${isImp ? "result-list-imp" : ""}">${escapeHtml(p.name)}${
       isImp ? " 🎭" : ""
-    } <span class="muted small">“${escapeHtml(clue)}”</span></span>
+    } <span class="muted small">“${escapeHtml(clue)}”</span>${voterTags}</span>
       <span class="muted small">${votesGot} vote${votesGot === 1 ? "" : "s"}</span>`;
+    li.onclick = () => showStats(p);
     list.appendChild(li);
   });
+  // Surface a "skipped" footer if any skips happened.
+  if (votes) {
+    const skips = Object.values(votes).filter((v) => v === "__skip__").length;
+    if (skips > 0) {
+      const li = document.createElement("li");
+      li.style.opacity = 0.6;
+      li.innerHTML = `<span>⏭️ Skipped</span><span class="muted small">${skips} player${skips === 1 ? "" : "s"}</span>`;
+      list.appendChild(li);
+    }
+  }
 }
 
 function renderScores(players) {
@@ -544,12 +720,16 @@ function renderScores(players) {
   if (!list) return;
   list.innerHTML = "";
   [...players]
-    .sort((a, b) => b.score - a.score)
-    .forEach((p) => {
+    .sort((a, b) => (b.stats ? b.stats.points : b.score) - (a.stats ? a.stats.points : a.score))
+    .forEach((p, i) => {
       const li = document.createElement("li");
-      li.innerHTML = `<span class="who"><span>${escapeHtml(p.name)}</span>${
+      li.className = "clickable";
+      const medal = ["🥇","🥈","🥉"][i] || "";
+      const pts = p.stats ? p.stats.points : p.score;
+      li.innerHTML = `<span class="who"><span>${medal} ${escapeHtml(p.name)}</span>${
         p.id === playerId ? '<span class="badge" style="background:var(--card2)">YOU</span>' : ""
-      }</span><span class="score-pill">${p.score} pts</span>`;
+      }</span><span class="score-pill">${pts} pts</span>`;
+      li.onclick = () => showStats(p);
       list.appendChild(li);
     });
 }
@@ -557,26 +737,38 @@ function renderScores(players) {
 $("btn-next").onclick = () => socket.emit("next");
 $("btn-restart").onclick = () => socket.emit("restart");
 
-// ── Imposter "guess the word" ──────────────────────────────
-$("guess-fab").onclick = () => {
-  $("guess-input").value = "";
-  $("guess-feedback").textContent = "";
-  $("guess-modal").classList.remove("hidden");
-  setTimeout(() => $("guess-input").focus(), 50);
-};
-$("guess-cancel").onclick = () => $("guess-modal").classList.add("hidden");
-$("guess-submit").onclick = submitGuess;
-$("guess-input").addEventListener("keydown", (e) => { if (e.key === "Enter") submitGuess(); });
-function submitGuess() {
-  const w = $("guess-input").value.trim();
-  if (!w) return;
-  $("guess-feedback").textContent = "Checking…";
-  socket.emit("guess", { word: w });
+// Host: end the current game from the play screens.
+function confirmEndGame() {
+  if (!isHost()) return;
+  if (confirm("End the current game now? Everyone returns to the lobby.")) {
+    socket.emit("admin-end-game");
+  }
 }
-socket.on("guess-result", (d) => {
-  // Correct guesses end the game (a gameover "results" event arrives instead).
-  if (d && !d.correct) $("guess-feedback").textContent = "Nope — that's not the word. Try again later.";
-});
+$("btn-end-game-clue").onclick = confirmEndGame;
+$("btn-end-game-vote").onclick = confirmEndGame;
+
+// Host quick-actions on the play screens.
+$("btn-skip-current-turn").onclick = () => {
+  if (!isHost()) return;
+  const curName = state.lastTurn && nameOf(state.lastTurn.currentId);
+  if (confirm(`Skip ${curName || "the current player"}'s turn?`)) socket.emit("admin-skip");
+};
+$("btn-finish-vote").onclick = () => {
+  if (!isHost()) return;
+  if (confirm("Finish the vote now with whatever votes are already in?")) {
+    socket.emit("admin-finish-vote");
+  }
+};
+
+// Skip vote — abstain.
+$("btn-skip-vote").onclick = () => {
+  socket.emit("vote", { targetId: "__skip__" });
+  // Clear any selected row and show the locked-in note.
+  document.querySelectorAll("#vote-clues .vote-row.selected").forEach((c) => c.classList.remove("selected"));
+  $("btn-skip-vote").classList.add("hidden");
+  $("vote-done").classList.remove("hidden");
+};
+
 
 // ── Caught imposter: one-shot LAST GUESS ────────────────────
 // Everyone gets a banner that the caught player is guessing right now.
@@ -590,9 +782,7 @@ socket.on("last-guess-pending", (d) => {
 socket.on("last-guess-prompt", (d) => {
   $("lastguess-input").value = "";
   $("lastguess-modal").classList.remove("hidden");
-  $("guess-modal").classList.add("hidden"); // close the regular guess modal if open
   startLastGuessBar("lastguess-fill", d.deadlineTs, d.seconds);
-  setTimeout(() => $("lastguess-input").focus(), 50);
 });
 
 // Private — wrong guess: just close the modal; the round-result reveal arrives next.
@@ -633,8 +823,39 @@ function escapeHtml(s) {
   }[c]));
 }
 
-// Reconnect: if we have a stored room in the URL and an id, the server
-// will place us back via the normal join flow when the user re-enters.
+// 1 -> "1st", 2 -> "2nd", 11 -> "11th", etc.
+function ordinal(n) {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+// Auto-rejoin on socket reconnect. Socket.io may reconnect under a NEW
+// socketId after a network blip — the server's player record still points
+// at the dead one, so targeted emits like "role" stop reaching us. By
+// re-emitting join with our stored persistId, the server reattaches our
+// new socketId and resumes delivering events.
 socket.on("connect", () => {
-  // Nothing automatic here; identity is sent on create/join calls.
+  if (!hasJoined) return; // first connection, nothing to restore yet
+  const code = localStorage.getItem("imposter_room");
+  const pid = localStorage.getItem("imposter_pid");
+  if (!code || !pid) return;
+  socket.emit("join", { code, name: myName, persistId: pid }, (res) => {
+    if (!res || !res.ok) {
+      // Room is gone (server restarted) or game closed — return to home cleanly.
+      localStorage.removeItem("imposter_room");
+      hasJoined = false;
+      show("home");
+    }
+  });
+});
+
+// Kicked notice — wipe local state and bounce home with an inline message.
+socket.on("kicked", (d) => {
+  hasJoined = false;
+  localStorage.removeItem("imposter_room");
+  state.code = null;
+  state.players = [];
+  show("home");
+  setHomeError((d && d.reason) || "You were removed from the room.");
 });

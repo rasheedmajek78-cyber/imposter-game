@@ -29,13 +29,16 @@ async function main() {
 
   await new Promise((res) => me.on("connect", res));
   await new Promise((res) => me.emit("create", { name: "Rasheed" }, (r) => { myId = r.playerId; res(); }));
-  // Keep the solo game brisk and bounded so it always concludes.
-  me.emit("set-options", { rounds: 3, clueSeconds: 10, voteSeconds: 15 });
+  // Keep the solo game brisk and bounded so it always concludes. The new
+  // skip-majority rule can lead to no-elimination rounds (random bot votes
+  // sometimes 1-1-1 with 3 alive), so we cap rounds low and give a generous
+  // budget so the game always reaches game-over via the round cap if needed.
+  me.emit("set-options", { rounds: 2, clueSeconds: 8, voteSeconds: 8 });
   await sleep(150);
   me.emit("solo-test");
 
-  // Wait for the game to play out (bot turns/votes have built-in delays).
-  for (let i = 0; i < 160 && !gameOverData; i++) await sleep(250);
+  // Wait up to ~60s for the game to play out (bot turns/votes have built-in delays).
+  for (let i = 0; i < 240 && !gameOverData; i++) await sleep(250);
 
   console.log("\nAssertions:");
   check(lastRoom && lastRoom.players.length >= 3, `auto-filled to >= 3 players (got ${lastRoom && lastRoom.players.length})`);

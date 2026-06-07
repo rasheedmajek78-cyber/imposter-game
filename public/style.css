@@ -151,13 +151,13 @@ h3 { font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spa
 .clue-list li.eliminated, .player-list li.eliminated { opacity: 0.45; }
 .clue-list li.eliminated::before { content: "💀 "; }
 
-/* Guess-the-word floating button + modal */
-.guess-fab {
-  position: fixed; bottom: 20px; right: 20px; z-index: 20;
-  background: linear-gradient(180deg, #ff7d57, #ff5d6c); color: #fff;
-  border-radius: 999px; padding: 14px 20px; font-weight: 800;
-  box-shadow: 0 10px 28px rgba(255,93,108,0.45);
-}
+/* Admin actions section inside the stats modal (host-only) */
+.admin-actions { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.admin-actions h4 { margin: 0 0 4px 0; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.admin-actions button { width: 100%; background: var(--card2); border: 1px solid var(--line); color: var(--text); }
+.admin-actions button.danger { background: rgba(255,93,108,0.15); border-color: rgba(255,93,108,0.45); color: var(--bad); }
+.admin-actions button:hover { filter: brightness(1.1); }
+
 .modal {
   position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
   background: rgba(0,0,0,0.6); padding: 20px;
@@ -179,6 +179,23 @@ h3 { font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spa
 }
 .lastguess-pending b { color: var(--bad); }
 .lastguess-pending .lastguess-bar { margin: 8px auto 0; max-width: 320px; }
+
+/* Skip-vote button */
+.skip-btn { width: 100%; margin-top: 10px; padding: 12px; }
+
+/* Stats popup grid */
+.stats-grid { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; margin: 6px 0 14px; }
+.stats-grid span { color: var(--muted); font-size: 14px; }
+.stats-grid b { color: var(--text); font-size: 16px; text-align: right; }
+.stats-grid b.big { color: var(--accent2); font-size: 22px; }
+
+/* Make player rows feel tappable */
+.player-list li.clickable { cursor: pointer; transition: border 0.12s, background 0.12s; }
+.player-list li.clickable:hover { border-color: var(--accent); background: var(--card2); }
+
+/* Vote breakdown — show who voted for whom when showVoters is on */
+.voter-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.voter-tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--bg2); color: var(--muted); }
 
 .solo-btn {
   width: 100%;
@@ -225,7 +242,11 @@ h3 { font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spa
 .role-sub b { color: var(--warn); }
 
 /* Clue phase */
-.phase-head { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 14px; }
+.phase-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 14px; }
+.end-game-link {
+  background: rgba(255,93,108,0.12); border: 1px solid rgba(255,93,108,0.45);
+  color: var(--bad); font-weight: 700; font-size: 12px; padding: 6px 10px;
+}
 .phase-tag { background: var(--accent); padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
 .phase-tag.vote { background: var(--warn); color: #2a1c00; }
 #timer-bar, #vote-timer-bar { height: 8px; background: var(--bg2); border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
@@ -240,6 +261,28 @@ h3 { font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spa
 }
 .clue-list li .clue-word { font-weight: 800; color: var(--accent2); }
 .clue-list li .pending { color: var(--muted); font-style: italic; font-weight: 500; }
+
+/* Glowing ring around the player whose turn it currently is. */
+.clue-list li.current-turn {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(108, 92, 255, 0.4), 0 0 24px rgba(108, 92, 255, 0.22);
+  background: linear-gradient(135deg, rgba(108, 92, 255, 0.10), var(--card) 80%);
+  animation: pulseTurn 1.8s ease-in-out infinite;
+}
+.clue-list li.current-turn .pending { color: var(--accent2); font-style: normal; font-weight: 700; }
+.clue-list li.current-turn .pending::after { content: " ← their turn"; color: var(--muted); font-weight: 500; }
+.clue-list li.offline { opacity: 0.45; }
+.offline-tag { font-size: 11px; padding: 2px 6px; border-radius: 999px; background: rgba(255,93,108,0.18); color: var(--bad); font-weight: 700; margin-left: 6px; }
+@keyframes pulseTurn {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(108, 92, 255, 0.4), 0 0 24px rgba(108, 92, 255, 0.22); }
+  50%      { box-shadow: 0 0 0 2px rgba(108, 92, 255, 0.6), 0 0 32px rgba(108, 92, 255, 0.40); }
+}
+
+/* Vote-screen history chips: show every past round's clue under each name */
+.vote-row-main { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.vote-history { display: flex; flex-wrap: wrap; gap: 4px; }
+.hist-chip { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--bg2); color: var(--accent2); font-weight: 700; }
+.hist-pos { color: var(--muted); font-weight: 500; margin-left: 2px; }
 
 /* Vote — each player row is tappable to cast your vote */
 .vote-list .vote-row { cursor: pointer; transition: border 0.12s, background 0.12s, transform 0.08s; }

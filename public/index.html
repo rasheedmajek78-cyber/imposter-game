@@ -38,7 +38,13 @@
         <button id="btn-copy" class="ghost">Copy link</button>
       </div>
       <h2>Players <span id="player-count" class="muted"></span></h2>
+      <p class="muted small" style="margin-top:-4px">Tap any name to see their stats.</p>
       <ul id="player-list" class="player-list"></ul>
+
+      <div id="leaderboard" class="card hidden" style="margin-top:14px">
+        <h3 style="margin-top:6px">🏆 Leaderboard</h3>
+        <ul id="leaderboard-list" class="player-list"></ul>
+      </div>
 
       <div id="host-controls" class="card hidden">
         <h3>Settings <span class="muted">(host)</span></h3>
@@ -68,9 +74,16 @@
           <input type="range" id="opt-vote" min="15" max="120" step="5" value="60" />
         </label>
 
-        <label class="check-row"><input type="checkbox" id="opt-hint" checked /> <span>Imposter Hint</span></label>
+        <label class="field-label">Hint Difficulty</label>
+        <div id="opt-difficulty" class="seg">
+          <button type="button" data-val="easy" class="seg-btn">Easy</button>
+          <button type="button" data-val="medium" class="seg-btn active">Medium</button>
+          <button type="button" data-val="hard" class="seg-btn">Hard</button>
+        </div>
+
         <label class="check-row"><input type="checkbox" id="opt-anon" /> <span>Anonymous Imposters</span></label>
         <label class="check-row"><input type="checkbox" id="opt-randomtie" /> <span>Random on Tie</span></label>
+        <label class="check-row"><input type="checkbox" id="opt-showvoters" checked /> <span>Show Who Voted For Whom</span></label>
         <label class="check-row"><input type="checkbox" id="opt-caughtguess" /> <span>Caught Imposter Last Guess</span></label>
         <label class="range-row" id="caught-guess-row">
           <span>Last Guess Time: <b id="opt-caughtsecs-val">20</b>s</span>
@@ -112,6 +125,7 @@
       <div class="phase-head">
         <span class="phase-tag">Clue phase</span>
         <span id="turn-counter" class="muted"></span>
+        <button id="btn-end-game-clue" class="end-game-link hidden" title="End game (host)">🛑 End</button>
       </div>
       <div id="timer-bar"><div id="timer-fill"></div></div>
       <div id="clue-imp-hint" class="imp-hint hidden"></div>
@@ -120,22 +134,31 @@
 
       <div id="clue-input-wrap" class="card hidden">
         <label>Your one-word clue</label>
-        <input id="clue-input" maxlength="24" placeholder="one word…" autocomplete="off" />
+        <input id="clue-input" maxlength="24" placeholder="one word…" autocomplete="off" inputmode="text" />
         <button id="btn-clue" class="primary">Submit clue</button>
+        <p id="imp-clue-tip" class="muted small hidden" style="text-align:center;margin-top:8px">
+          🎭 Type the secret word verbatim to win as imposters.
+        </p>
       </div>
 
       <h3>Clues so far</h3>
       <ul id="clue-list" class="clue-list"></ul>
+      <button id="btn-skip-current-turn" class="ghost skip-btn hidden">⏭️ Skip current player (AFK)</button>
     </section>
 
     <!-- VOTE -->
     <section id="screen-vote" class="screen">
-      <div class="phase-head"><span class="phase-tag vote">Vote</span></div>
+      <div class="phase-head">
+        <span class="phase-tag vote">Vote</span>
+        <button id="btn-end-game-vote" class="end-game-link hidden" title="End game (host)">🛑 End</button>
+      </div>
       <div id="vote-timer-bar"><div id="vote-timer-fill"></div></div>
       <div id="vote-imp-hint" class="imp-hint hidden"></div>
       <div id="spectate-vote" class="spectate hidden">💀 You were eliminated — spectating.</div>
       <p class="muted">Who's the imposter? Tap a player to vote them out. <span id="vote-progress"></span></p>
       <ul id="vote-clues" class="clue-list vote-list"></ul>
+      <button id="btn-skip-vote" class="ghost skip-btn hidden">⏭️ Skip — don't vote anyone</button>
+      <button id="btn-finish-vote" class="ghost skip-btn hidden">⚡ Finish vote now (host) — use current votes</button>
       <p id="vote-done" class="muted hidden">Vote locked in. Waiting for others…</p>
     </section>
 
@@ -176,20 +199,18 @@
       </div>
     </div>
 
-    <!-- Imposter "guess the word" floating button + modal -->
-    <button id="guess-fab" class="guess-fab hidden">🎯 Guess word</button>
-    <div id="guess-modal" class="modal hidden">
+    <!-- Per-player stats popup (tap any name to open) -->
+    <div id="stats-modal" class="modal hidden">
       <div class="modal-card">
-        <h3 style="margin-top:0">Guess the secret word</h3>
-        <p class="muted small">Nail it exactly and the imposters win instantly. Wrong guesses stay private — nobody's told.</p>
-        <input id="guess-input" maxlength="40" placeholder="the word…" autocomplete="off" />
-        <p id="guess-feedback" class="error"></p>
+        <h3 id="stats-name" style="margin-top:0">Player</h3>
+        <div id="stats-body" class="stats-grid"></div>
+        <div id="stats-admin" class="admin-actions hidden"></div>
         <div class="modal-actions">
-          <button id="guess-cancel" class="ghost">Cancel</button>
-          <button id="guess-submit" class="primary" style="margin-top:0;width:auto">Guess</button>
+          <button id="stats-close" class="primary" style="margin-top:0;width:100%">Close</button>
         </div>
       </div>
     </div>
+
 
   </div>
 

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detective Noir — Preview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Special+Elite&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f5edd7;
+      --paper-light: #fbf6e6;
+      --ink: #1a0f08;
+      --sepia: #5a3a1f;
+      --muted: #8b6f3a;
+      --line: #c4ad7a;
+      --red: #a8201a;
+      --red-dark: #7a0e0a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Crimson Text", Georgia, serif;
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 20px 14px 60px;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(139,111,58,0.08), transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(139,111,58,0.08), transparent 50%),
+        var(--paper);
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; max-width: 540px; margin: 0 auto 26px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .nav a { color: var(--sepia); text-decoration: none; font-family: "Special Elite"; font-size: 13px; letter-spacing: 1px; }
+    h1.style-name { font-family: "Playfair Display"; font-weight: 900; font-size: 22px; color: var(--red-dark); margin: 0; font-style: italic; letter-spacing: 1px; }
+    .container { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+    .screen-label { font-family: "Special Elite"; font-size: 12px; color: var(--muted); letter-spacing: 4px; text-transform: uppercase; margin-bottom: 14px; text-align: center; }
+    .screen-label::before, .screen-label::after { content: " ··· "; }
+
+    /* Phase head: stamp & ticker */
+    .phase-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .stamp {
+      font-family: "Playfair Display"; font-weight: 900; font-size: 14px; padding: 6px 14px;
+      color: var(--paper); background: var(--red-dark); transform: rotate(-2deg);
+      letter-spacing: 2px; text-transform: uppercase; box-shadow: 2px 2px 0 rgba(26,15,8,0.3);
+    }
+    .stamp.vote { background: var(--ink); }
+    .turn-counter { font-family: "Special Elite"; color: var(--sepia); font-size: 13px; letter-spacing: 1px; }
+    .end-btn { font-family: "Special Elite"; background: transparent; border: 1px solid var(--red); color: var(--red-dark); font-size: 11px; padding: 4px 12px; letter-spacing: 1.5px; }
+
+    /* Timer like an evidence ribbon */
+    .timer-bar { height: 6px; background: var(--paper-light); border: 1px solid var(--line); margin-bottom: 18px; position: relative; }
+    .timer-fill { height: 100%; width: 65%; background: repeating-linear-gradient(45deg, var(--red-dark) 0 6px, var(--red) 6px 12px); }
+
+    /* Role bar = the case file note */
+    .role-bar {
+      padding: 14px 16px; background: var(--paper-light); border: 1px solid var(--line); border-left: 4px solid var(--sepia);
+      margin-bottom: 18px; font-family: "Crimson Text"; font-size: 16px; font-style: italic;
+    }
+    .role-bar b { font-style: normal; color: var(--red-dark); font-family: "Playfair Display"; font-weight: 900; letter-spacing: 1px; }
+    .turn-status { text-align: center; font-family: "Playfair Display"; font-style: italic; font-size: 18px; color: var(--ink); margin: 16px 0; }
+
+    /* Input — like a typewriter form */
+    .clue-input-box { padding: 18px; background: var(--paper-light); border: 1px dashed var(--sepia); margin-bottom: 18px; }
+    .clue-input-box label { font-family: "Special Elite"; color: var(--sepia); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
+    .clue-input-box input {
+      width: 100%; background: transparent; border: none; border-bottom: 2px solid var(--ink);
+      color: var(--ink); font-family: "Special Elite"; font-size: 18px; padding: 10px 4px; margin-top: 12px; outline: none;
+    }
+    .clue-input-box button {
+      width: 100%; background: var(--ink); color: var(--paper); font-family: "Playfair Display"; font-weight: 900;
+      font-size: 16px; padding: 14px; border: none; margin-top: 14px; letter-spacing: 3px; text-transform: uppercase;
+    }
+    h3 {
+      font-family: "Playfair Display"; font-weight: 900; font-size: 14px; color: var(--red-dark);
+      letter-spacing: 3px; text-transform: uppercase; margin: 22px 0 14px;
+      text-align: center; position: relative;
+    }
+    h3::before, h3::after { content: ""; display: inline-block; width: 30px; height: 1px; background: var(--sepia); vertical-align: middle; margin: 0 10px; }
+
+    /* Suspect list — case-file style */
+    .clue-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+    .clue-list li {
+      padding: 14px 16px; background: var(--paper-light); border: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .clue-list li .word {
+      font-family: "Special Elite"; color: var(--red-dark); font-size: 16px;
+      background: var(--paper); padding: 4px 10px; border: 1px dashed var(--sepia);
+    }
+    .clue-list li .pending { color: var(--muted); font-style: italic; font-family: "Crimson Text"; }
+
+    /* The ring = magnifying-glass spotlight */
+    .clue-list li.ring {
+      border: 2px solid var(--red); background: linear-gradient(135deg, #fdf4dd, #f5edd7);
+      box-shadow: inset 0 0 20px rgba(168,32,26,0.15), 0 4px 12px rgba(0,0,0,0.1);
+      position: relative;
+    }
+    .clue-list li.ring::before {
+      content: "🔍"; position: absolute; left: -28px; top: 50%; transform: translateY(-50%); font-size: 22px;
+    }
+    .clue-list li.ring .pending { color: var(--red-dark); font-style: normal; font-weight: 600; font-family: "Crimson Text"; }
+    .clue-list li.ring::after {
+      content: "Under investigation"; position: absolute; right: 14px; bottom: -10px;
+      font-family: "Special Elite"; font-size: 10px; color: var(--red); background: var(--paper); padding: 0 6px; letter-spacing: 1px;
+    }
+
+    .skip-btn {
+      width: 100%; margin-top: 14px; background: var(--paper-light); border: 1px solid var(--sepia); color: var(--sepia);
+      padding: 12px; font-family: "Special Elite"; font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+    }
+
+    /* Vote suspect rows */
+    .vote-row { padding: 14px 16px; background: var(--paper-light); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+    .vote-row.self { opacity: 0.5; background: var(--paper); }
+    .name-row { display: flex; justify-content: space-between; align-items: center; }
+    .name-row > span:first-child { font-family: "Playfair Display"; font-weight: 700; font-size: 17px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; border-top: 1px dashed var(--line); margin-top: 4px; }
+    .chip {
+      font-family: "Special Elite"; font-size: 11px; padding: 3px 10px; background: var(--paper);
+      color: var(--ink); border: 1px solid var(--sepia); letter-spacing: 1px;
+    }
+    .chip .pos { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html">← back</a>
+    <h1 class="style-name">The Imposter Case</h1>
+    <a href="/">real game</a>
+  </div>
+
+  <div class="container">
+
+    <!-- Clue phase -->
+    <section>
+      <div class="screen-label">EXAMINATION PHASE</div>
+      <div class="phase-head">
+        <span class="stamp">Examination</span>
+        <span class="turn-counter">Day 1 · Statement 3 of 4</span>
+        <button class="end-btn">▣ Close case</button>
+      </div>
+      <div class="timer-bar"><div class="timer-fill"></div></div>
+      <div class="role-bar">✅ You are an <b>INNOCENT</b>. Your given word is <b>Astronaut</b>.</div>
+      <div class="turn-status">Your statement, please…</div>
+      <div class="clue-input-box">
+        <label>Submit one word</label>
+        <input placeholder="your statement..." />
+        <button>File Statement</button>
+      </div>
+      <h3>Witness statements</h3>
+      <ul class="clue-list">
+        <li><span>RoboClue</span><span class="word">launch</span></li>
+        <li><span>Botley</span><span class="word">space</span></li>
+        <li class="ring"><span>rash kash (you)</span><span class="pending">deliberating…</span></li>
+        <li><span>momu</span><span class="pending">awaiting…</span></li>
+      </ul>
+      <button class="skip-btn">▷ Skip current witness · AFK</button>
+    </section>
+
+    <!-- Vote phase -->
+    <section>
+      <div class="screen-label">JURY DELIBERATION</div>
+      <div class="phase-head">
+        <span class="stamp vote">Verdict</span>
+        <button class="end-btn">▣ Close case</button>
+      </div>
+      <div class="timer-bar"><div class="timer-fill" style="width:80%"></div></div>
+      <div class="role-bar">✅ You are an <b>INNOCENT</b>. Your given word is <b>Astronaut</b>.</div>
+      <p style="text-align:center;font-style:italic;color:var(--sepia)">Name the imposter — or abstain.</p>
+      <ul class="clue-list" style="gap:12px">
+        <li class="vote-row">
+          <div class="name-row"><span>RoboClue</span></div>
+          <div class="chips"><span class="chip">R1: launch <span class="pos">(1st)</span></span></div>
+        </li>
+        <li class="vote-row">
+          <div class="name-row"><span>Botley</span></div>
+          <div class="chips"><span class="chip">R1: space <span class="pos">(2nd)</span></span></div>
+        </li>
+        <li class="vote-row self">
+          <div class="name-row"><span>rash kash (you)</span></div>
+          <div class="chips"><span class="chip">R1: rocket <span class="pos">(3rd)</span></span></div>
+        </li>
+        <li class="vote-row">
+          <div class="name-row"><span>momu</span></div>
+          <div class="chips"><span class="chip">R1: moon <span class="pos">(4th)</span></span></div>
+        </li>
+      </ul>
+      <button class="skip-btn">▷ Abstain — name no one</button>
+      <button class="skip-btn" style="border-color:var(--red);color:var(--red-dark)">⚡ Deliver verdict now · Detective</button>
+    </section>
+
+  </div>
+</body>
+</html>

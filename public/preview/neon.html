@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Cyberpunk — Preview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #05010f;
+      --grid: rgba(255,0,128,0.06);
+      --neon-pink: #ff006e;
+      --neon-cyan: #00f0ff;
+      --neon-green: #00ff88;
+      --neon-yellow: #ffe600;
+      --text: #e9ecff;
+      --muted: #6e6e8f;
+    }
+    * { box-sizing: border-box; }
+    html, body { background: var(--bg); }
+    body {
+      margin: 0;
+      font-family: "Share Tech Mono", monospace;
+      color: var(--text);
+      min-height: 100vh;
+      background-image:
+        linear-gradient(0deg, var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+      padding: 20px 14px 60px;
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; max-width: 540px; margin-left: auto; margin-right: auto; }
+    .nav a { color: var(--neon-cyan); text-decoration: none; font-family: "Orbitron"; font-size: 13px; }
+    h1.style-name { font-family: "Orbitron"; font-weight: 900; font-size: 22px; color: var(--neon-pink); text-shadow: 0 0 10px rgba(255,0,110,0.5); letter-spacing: 3px; margin: 0; }
+    .container { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+    .screen-label { font-family: "Orbitron"; font-size: 11px; color: var(--neon-cyan); letter-spacing: 4px; padding-bottom: 6px; border-bottom: 1px solid rgba(0,240,255,0.25); margin-bottom: 14px; }
+
+    /* Clue phase */
+    .phase-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; }
+    .tag { font-family: "Orbitron"; font-size: 11px; padding: 6px 12px; border: 1px solid var(--neon-pink); color: var(--neon-pink); border-radius: 0; letter-spacing: 2px; box-shadow: 0 0 12px rgba(255,0,110,0.35); }
+    .turn-counter { color: var(--neon-cyan); font-size: 12px; letter-spacing: 1.5px; }
+    .end-btn { font-family: "Orbitron"; background: transparent; border: 1px solid var(--neon-pink); color: var(--neon-pink); font-size: 10px; padding: 4px 10px; letter-spacing: 1.5px; }
+    .timer-bar { height: 4px; background: rgba(0,240,255,0.1); margin-bottom: 18px; }
+    .timer-fill { height: 100%; width: 65%; background: linear-gradient(90deg, var(--neon-green), var(--neon-yellow)); box-shadow: 0 0 12px var(--neon-green); }
+    .role-bar { padding: 12px 14px; border: 1px solid var(--neon-green); margin-bottom: 16px; color: var(--text); font-size: 14px; box-shadow: 0 0 16px rgba(0,255,136,0.15); }
+    .role-bar.imp { border-color: var(--neon-pink); box-shadow: 0 0 16px rgba(255,0,110,0.2); }
+    .role-bar b { color: var(--neon-yellow); }
+    .turn-status { text-align: center; color: var(--neon-cyan); font-family: "Orbitron"; font-size: 14px; margin: 14px 0; letter-spacing: 1px; text-shadow: 0 0 8px rgba(0,240,255,0.4); }
+    .clue-input-box { border: 1px solid var(--neon-cyan); padding: 18px; margin-bottom: 18px; box-shadow: 0 0 18px rgba(0,240,255,0.15); }
+    .clue-input-box label { color: var(--neon-cyan); font-family: "Orbitron"; font-size: 10px; letter-spacing: 2px; }
+    .clue-input-box input { width: 100%; background: transparent; border: 1px solid rgba(0,240,255,0.3); color: var(--text); font-family: "Share Tech Mono"; font-size: 18px; padding: 12px; margin-top: 10px; }
+    .clue-input-box button { width: 100%; background: var(--neon-pink); color: #000; font-family: "Orbitron"; font-size: 15px; padding: 14px; border: none; margin-top: 14px; letter-spacing: 2px; font-weight: 900; }
+    h3 { font-family: "Orbitron"; font-size: 11px; color: var(--neon-pink); letter-spacing: 3px; margin: 18px 0 12px; }
+    .clue-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .clue-list li { padding: 14px 16px; border: 1px solid rgba(0,240,255,0.2); display: flex; justify-content: space-between; align-items: center; background: rgba(0,240,255,0.03); }
+    .clue-list li .word { color: var(--neon-yellow); font-weight: bold; }
+    .clue-list li .pending { color: var(--muted); font-style: italic; }
+    .clue-list li.ring { border: 1px solid var(--neon-pink); box-shadow: 0 0 18px rgba(255,0,110,0.35); background: rgba(255,0,110,0.05); animation: blink 1.4s infinite; }
+    .clue-list li.ring .pending { color: var(--neon-pink); font-style: normal; font-weight: bold; }
+    @keyframes blink { 0%,100% { box-shadow: 0 0 18px rgba(255,0,110,0.35); } 50% { box-shadow: 0 0 28px rgba(255,0,110,0.6); } }
+    .skip-btn { width: 100%; margin-top: 12px; background: transparent; border: 1px dashed var(--neon-yellow); color: var(--neon-yellow); padding: 12px; font-family: "Share Tech Mono"; font-size: 13px; letter-spacing: 1px; }
+
+    /* Vote */
+    .vote-tag { background: var(--neon-yellow); color: #000; border-color: var(--neon-yellow); box-shadow: 0 0 12px rgba(255,230,0,0.4); }
+    .vote-row { padding: 12px 14px; border: 1px solid rgba(0,240,255,0.2); display: flex; flex-direction: column; gap: 6px; }
+    .vote-row.self { opacity: 0.5; }
+    .vote-row .name-row { display: flex; justify-content: space-between; }
+    .vote-row .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .chip { font-size: 10px; padding: 2px 8px; background: rgba(0,240,255,0.1); color: var(--neon-cyan); border: 1px solid rgba(0,240,255,0.3); font-family: "Share Tech Mono"; letter-spacing: 1px; }
+    .chip .pos { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="nav">
+    <a href="index.html">← back</a>
+    <h1 class="style-name">NEON</h1>
+    <a href="/">⚡ real game</a>
+  </div>
+
+  <div class="container">
+
+    <!-- Clue phase -->
+    <section>
+      <div class="screen-label">// CLUE PHASE</div>
+      <div class="phase-head">
+        <span class="tag">CLUE PHASE</span>
+        <span class="turn-counter">RND 1 · TURN 3/4</span>
+        <button class="end-btn">[ END ]</button>
+      </div>
+      <div class="timer-bar"><div class="timer-fill"></div></div>
+      <div class="role-bar">✅ YOU'RE <b>INNOCENT</b> — word: <b>ASTRONAUT</b></div>
+      <div class="turn-status">&gt;&gt; YOUR TURN — TYPE A CLUE</div>
+      <div class="clue-input-box">
+        <label>// YOUR ONE-WORD CLUE</label>
+        <input placeholder="one word..." />
+        <button>[ SUBMIT CLUE ]</button>
+      </div>
+      <h3>// CLUES SO FAR</h3>
+      <ul class="clue-list">
+        <li><span>RoboClue</span><span class="word">launch</span></li>
+        <li><span>Botley</span><span class="word">space</span></li>
+        <li class="ring"><span>rash kash (you)</span><span class="pending">thinking_</span></li>
+        <li><span>momu</span><span class="pending">queued...</span></li>
+      </ul>
+      <button class="skip-btn">[ SKIP CURRENT PLAYER · AFK ]</button>
+    </section>
+
+    <!-- Vote phase -->
+    <section>
+      <div class="screen-label">// VOTE PHASE</div>
+      <div class="phase-head">
+        <span class="tag vote-tag">VOTE</span>
+        <button class="end-btn">[ END ]</button>
+      </div>
+      <div class="timer-bar"><div class="timer-fill" style="width:80%"></div></div>
+      <div class="role-bar">✅ YOU'RE <b>INNOCENT</b> — word: <b>ASTRONAUT</b></div>
+      <p style="color:var(--muted);text-align:center">&gt;&gt; TAP A PLAYER TO ELIMINATE</p>
+      <ul class="clue-list" style="gap:10px">
+        <li class="vote-row">
+          <div class="name-row"><span>RoboClue</span></div>
+          <div class="chips"><span class="chip">R1: launch <span class="pos">(1st)</span></span></div>
+        </li>
+        <li class="vote-row">
+          <div class="name-row"><span>Botley</span></div>
+          <div class="chips"><span class="chip">R1: space <span class="pos">(2nd)</span></span></div>
+        </li>
+        <li class="vote-row self">
+          <div class="name-row"><span>rash kash (you)</span></div>
+          <div class="chips"><span class="chip">R1: rocket <span class="pos">(3rd)</span></span></div>
+        </li>
+        <li class="vote-row">
+          <div class="name-row"><span>momu</span></div>
+          <div class="chips"><span class="chip">R1: moon <span class="pos">(4th)</span></span></div>
+        </li>
+      </ul>
+      <button class="skip-btn">[ SKIP — DON'T VOTE ANYONE ]</button>
+      <button class="skip-btn" style="border-color:var(--neon-pink);color:var(--neon-pink)">[ ⚡ FINISH VOTE NOW — HOST ]</button>
+    </section>
+
+  </div>
+</body>
+</html>
