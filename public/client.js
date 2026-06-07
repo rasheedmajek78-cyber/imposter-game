@@ -520,8 +520,10 @@ function submitClue() {
   $("clue-input-wrap").classList.add("hidden");
 }
 
-// Countdown driven by a single CSS transition (no JS interval) so the page can
-// settle — smoother, lighter on CPU, and doesn't block screenshots.
+// Bar animates via CSS transition; the numeric readout updates via setInterval.
+const _countdownIntervals = {}; // fillId -> intervalHandle
+const _secondsIdFor = { "timer-fill": "timer-seconds", "vote-timer-fill": "vote-timer-seconds" };
+
 function startTimer(deadlineTs, total, fillId = "timer-fill") {
   const fill = $(fillId);
   if (!fill || !deadlineTs) return;
@@ -532,6 +534,26 @@ function startTimer(deadlineTs, total, fillId = "timer-fill") {
   void fill.offsetWidth; // force reflow so the next change animates
   fill.style.transition = `width ${remaining}ms linear`;
   fill.style.width = "0%";
+
+  // Numeric readout — updates every 250ms with seconds remaining.
+  const secId = _secondsIdFor[fillId];
+  const secEl = secId && $(secId);
+  if (_countdownIntervals[fillId]) clearInterval(_countdownIntervals[fillId]);
+  if (secEl) {
+    const tick = () => {
+      const rem = Math.max(0, deadlineTs - Date.now());
+      const s = Math.ceil(rem / 1000);
+      secEl.textContent = s + "s";
+      secEl.classList.toggle("warn", s <= 10 && s > 5);
+      secEl.classList.toggle("danger", s <= 5);
+      if (rem <= 0) {
+        clearInterval(_countdownIntervals[fillId]);
+        _countdownIntervals[fillId] = null;
+      }
+    };
+    tick();
+    _countdownIntervals[fillId] = setInterval(tick, 250);
+  }
 }
 
 // Freeze the countdown(s) when a phase ends so no animation lingers.
@@ -539,10 +561,15 @@ function stopTimer(fillId) {
   const ids = fillId ? [fillId] : ["timer-fill", "vote-timer-fill"];
   ids.forEach((id) => {
     const fill = $(id);
-    if (!fill) return;
-    const w = getComputedStyle(fill).width;
-    fill.style.transition = "none";
-    fill.style.width = w;
+    if (fill) {
+      const w = getComputedStyle(fill).width;
+      fill.style.transition = "none";
+      fill.style.width = w;
+    }
+    if (_countdownIntervals[id]) {
+      clearInterval(_countdownIntervals[id]);
+      _countdownIntervals[id] = null;
+    }
   });
 }
 

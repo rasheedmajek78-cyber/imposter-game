@@ -249,8 +249,20 @@ h3 { font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spa
 }
 .phase-tag { background: var(--accent); padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
 .phase-tag.vote { background: var(--warn); color: #2a1c00; }
-#timer-bar, #vote-timer-bar { height: 8px; background: var(--bg2); border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+#timer-bar, #vote-timer-bar { height: 8px; background: var(--bg2); border-radius: 999px; overflow: hidden; flex: 1; }
 #timer-fill, #vote-timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--good), var(--warn)); transition: width 1s linear; }
+.timer-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.timer-seconds {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--accent2);
+  min-width: 38px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.timer-seconds.warn { color: var(--warn); }
+.timer-seconds.danger { color: var(--bad); }
 .turn-status { text-align: center; font-size: 18px; font-weight: 700; margin: 8px 0 18px; min-height: 26px; }
 .turn-status .me { color: var(--accent2); }
 

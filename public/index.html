@@ -127,7 +127,10 @@
         <span id="turn-counter" class="muted"></span>
         <button id="btn-end-game-clue" class="end-game-link hidden" title="End game (host)">🛑 End</button>
       </div>
-      <div id="timer-bar"><div id="timer-fill"></div></div>
+      <div class="timer-row">
+        <div id="timer-bar"><div id="timer-fill"></div></div>
+        <span id="timer-seconds" class="timer-seconds">—</span>
+      </div>
       <div id="clue-imp-hint" class="imp-hint hidden"></div>
       <div id="spectate-clue" class="spectate hidden">💀 You were eliminated — spectating.</div>
       <div id="turn-status" class="turn-status"></div>
@@ -152,7 +155,10 @@
         <span class="phase-tag vote">Vote</span>
         <button id="btn-end-game-vote" class="end-game-link hidden" title="End game (host)">🛑 End</button>
       </div>
-      <div id="vote-timer-bar"><div id="vote-timer-fill"></div></div>
+      <div class="timer-row">
+        <div id="vote-timer-bar"><div id="vote-timer-fill"></div></div>
+        <span id="vote-timer-seconds" class="timer-seconds">—</span>
+      </div>
       <div id="vote-imp-hint" class="imp-hint hidden"></div>
       <div id="spectate-vote" class="spectate hidden">💀 You were eliminated — spectating.</div>
       <p class="muted">Who's the imposter? Tap a player to vote them out. <span id="vote-progress"></span></p>
