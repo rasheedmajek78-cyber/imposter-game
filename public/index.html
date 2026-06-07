@@ -70,8 +70,8 @@
           <input type="range" id="opt-clue" min="10" max="90" step="5" value="30" />
         </label>
         <label class="range-row">
-          <span>Vote Time: <b id="opt-vote-val">60</b>s</span>
-          <input type="range" id="opt-vote" min="15" max="120" step="5" value="60" />
+          <span>Vote Time: <b id="opt-vote-val">60</b>s (max 5 min)</span>
+          <input type="range" id="opt-vote" min="15" max="300" step="5" value="60" />
         </label>
 
         <label class="field-label">Hint Difficulty</label>
@@ -162,6 +162,10 @@
       <div id="vote-imp-hint" class="imp-hint hidden"></div>
       <div id="spectate-vote" class="spectate hidden">💀 You were eliminated — spectating.</div>
       <p class="muted">Who's the imposter? Tap a player to vote them out. <span id="vote-progress"></span></p>
+      <button id="btn-history" class="history-btn hidden" type="button">
+        📜 Show previous rounds <span class="chev">▾</span>
+      </button>
+      <div id="history-panel" class="history-panel"></div>
       <ul id="vote-clues" class="clue-list vote-list"></ul>
       <button id="btn-skip-vote" class="ghost skip-btn hidden">⏭️ Skip — don't vote anyone</button>
       <button id="btn-finish-vote" class="ghost skip-btn hidden">⚡ Finish vote now (host) — use current votes</button>

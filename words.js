@@ -184,6 +184,93 @@ const WORDS = [
   { word: "Lemonade",   easy: "Citrus",     medium: "Drink",    hard: "Stand",      category: "Drinks" },
   { word: "Smoothie",   easy: "Blended",    medium: "Drink",    hard: "Fruit",      category: "Drinks" },
   { word: "Milkshake",  easy: "Diner",      medium: "Drink",    hard: "Straw",      category: "Drinks" },
+  { word: "Tea",        easy: "British",    medium: "Hot",      hard: "Leaves",     category: "Drinks" },
+  { word: "Juice",      easy: "Fruit",      medium: "Drink",    hard: "Squeeze",    category: "Drinks" },
+  { word: "Soda",       easy: "Bubbles",    medium: "Cold",     hard: "Can",        category: "Drinks" },
+  { word: "Wine",       easy: "Vineyard",   medium: "Bottle",   hard: "Glass",      category: "Drinks" },
+  { word: "Beer",       easy: "Pub",        medium: "Bottle",   hard: "Foam",       category: "Drinks" },
+  { word: "Champagne",  easy: "Celebrate",  medium: "Bubbles",  hard: "Pop",        category: "Drinks" },
+
+  // ── More Animals ─────────────────────────────────────────
+  { word: "Lion",       easy: "Pride",      medium: "Cat",      hard: "Roar",       category: "Animals" },
+  { word: "Tiger",      easy: "Jungle",     medium: "Cat",      hard: "Stripes",    category: "Animals" },
+  { word: "Zebra",      easy: "Safari",     medium: "Stripes",  hard: "Africa",     category: "Animals" },
+  { word: "Hippo",      easy: "River",      medium: "Mammal",   hard: "Yawn",       category: "Animals" },
+  { word: "Rhino",      easy: "Savanna",    medium: "Horn",     hard: "Charge",     category: "Animals" },
+  { word: "Gorilla",    easy: "Jungle",     medium: "Ape",      hard: "Chest",      category: "Animals" },
+  { word: "Monkey",     easy: "Tree",       medium: "Primate",  hard: "Banana",     category: "Animals" },
+  { word: "Koala",      easy: "Australia",  medium: "Tree",     hard: "Sleep",      category: "Animals" },
+  { word: "Sloth",      easy: "Slow",       medium: "Tree",     hard: "Lazy",       category: "Animals" },
+  { word: "Snake",      easy: "Reptile",    medium: "Slither",  hard: "Charm",      category: "Animals" },
+  { word: "Eagle",      easy: "Soar",       medium: "Bird",     hard: "Talon",      category: "Animals" },
+  { word: "Parrot",     easy: "Tropical",   medium: "Bird",     hard: "Repeat",     category: "Animals" },
+  { word: "Polar Bear", easy: "Arctic",     medium: "Predator", hard: "Ice",        category: "Animals" },
+  { word: "Llama",      easy: "Andes",      medium: "Mammal",   hard: "Spit",       category: "Animals" },
+  { word: "Walrus",     easy: "Arctic",     medium: "Tusk",     hard: "Blubber",    category: "Animals" },
+
+  // ── More Food ────────────────────────────────────────────
+  { word: "Bagel",      easy: "Bread",      medium: "Breakfast", hard: "Hole",      category: "Food" },
+  { word: "Croissant",  easy: "French",     medium: "Pastry",   hard: "Flaky",      category: "Food" },
+  { word: "Lobster",    easy: "Seafood",    medium: "Claws",    hard: "Bib",        category: "Food" },
+  { word: "Salmon",     easy: "Fish",       medium: "Pink",     hard: "Stream",     category: "Food" },
+  { word: "Mushroom",   easy: "Fungus",     medium: "Forest",   hard: "Cap",        category: "Food" },
+  { word: "Waffle",     easy: "Breakfast",  medium: "Belgian",  hard: "Grid",       category: "Food" },
+  { word: "Cookie",     easy: "Sweet",      medium: "Treat",    hard: "Chip",       category: "Food" },
+  { word: "Hotdog",     easy: "Stadium",    medium: "Bun",      hard: "Relish",     category: "Food" },
+  { word: "Fries",      easy: "Salty",      medium: "Potato",   hard: "Ketchup",    category: "Food" },
+  { word: "Pasta",      easy: "Italian",    medium: "Noodle",   hard: "Pot",        category: "Food" },
+
+  // ── More Sports ──────────────────────────────────────────
+  { word: "Chess",      easy: "Board",      medium: "Strategy", hard: "Check",      category: "Sports" },
+  { word: "Rugby",      easy: "Scrum",      medium: "Sport",    hard: "Oval",       category: "Sports" },
+  { word: "Hockey",     easy: "Stick",      medium: "Ice",      hard: "Puck",       category: "Sports" },
+  { word: "Badminton",  easy: "Net",        medium: "Racket",   hard: "Shuttle",    category: "Sports" },
+  { word: "Gymnastics", easy: "Olympic",    medium: "Flexible", hard: "Mat",        category: "Sports" },
+  { word: "Snowboard",  easy: "Slope",      medium: "Winter",   hard: "Edge",       category: "Sports" },
+  { word: "Skating",    easy: "Ice",        medium: "Blade",    hard: "Spin",       category: "Sports" },
+
+  // ── More Jobs ────────────────────────────────────────────
+  { word: "Lawyer",     easy: "Court",      medium: "Suit",     hard: "Case",       category: "Jobs" },
+  { word: "Judge",      easy: "Court",      medium: "Robe",     hard: "Gavel",      category: "Jobs" },
+  { word: "Scientist",  easy: "Lab",        medium: "Research", hard: "Beaker",     category: "Jobs" },
+  { word: "Engineer",   easy: "Design",     medium: "Build",    hard: "Blueprint",  category: "Jobs" },
+  { word: "Mechanic",   easy: "Garage",     medium: "Repair",   hard: "Oil",        category: "Jobs" },
+  { word: "Artist",     easy: "Creative",   medium: "Canvas",   hard: "Brush",      category: "Jobs" },
+  { word: "Writer",     easy: "Author",     medium: "Pen",      hard: "Draft",      category: "Jobs" },
+  { word: "Soldier",    easy: "Army",       medium: "Uniform",  hard: "Salute",     category: "Jobs" },
+  { word: "Nurse",      easy: "Hospital",   medium: "Care",     hard: "Shift",      category: "Jobs" },
+
+  // ── More Tech / Objects ─────────────────────────────────
+  { word: "Bicycle",    easy: "Wheels",     medium: "Pedal",    hard: "Chain",      category: "Vehicles" },
+  { word: "Scooter",    easy: "Urban",      medium: "Wheels",   hard: "Kick",       category: "Vehicles" },
+  { word: "Taxi",       easy: "Yellow",     medium: "Hire",     hard: "Meter",      category: "Vehicles" },
+  { word: "Bus",        easy: "Transport",  medium: "Route",    hard: "Stop",       category: "Vehicles" },
+  { word: "Mouse",      easy: "Click",      medium: "Computer", hard: "Cursor",     category: "Tech" },
+  { word: "Printer",    easy: "Office",     medium: "Paper",    hard: "Ink",        category: "Tech" },
+  { word: "Monitor",    easy: "Display",    medium: "Computer", hard: "Pixel",      category: "Tech" },
+
+  // ── More Household ──────────────────────────────────────
+  { word: "Kettle",     easy: "Boil",       medium: "Kitchen",  hard: "Whistle",    category: "Household" },
+  { word: "Hammer",     easy: "Tool",       medium: "Nail",     hard: "Pound",      category: "Household" },
+  { word: "Broom",      easy: "Sweep",      medium: "Cleaning", hard: "Witch",      category: "Household" },
+  { word: "Towel",      easy: "Dry",        medium: "Cotton",   hard: "Shower",     category: "Household" },
+  { word: "Soap",       easy: "Wash",       medium: "Bubbles",  hard: "Bar",        category: "Household" },
+  { word: "Key",        easy: "Lock",       medium: "Metal",    hard: "Pocket",     category: "Household" },
+  { word: "Lamp",       easy: "Light",      medium: "Bulb",     hard: "Shade",      category: "Household" },
+  { word: "Wallet",     easy: "Money",      medium: "Pocket",   hard: "Leather",    category: "Household" },
+  { word: "Suitcase",   easy: "Travel",     medium: "Luggage",  hard: "Wheels",     category: "Household" },
+
+  // ── More Places ─────────────────────────────────────────
+  { word: "Park",       easy: "Bench",      medium: "Outdoor",  hard: "Swings",     category: "Places" },
+  { word: "School",     easy: "Class",      medium: "Building", hard: "Bell",       category: "Places" },
+  { word: "Restaurant", easy: "Menu",       medium: "Dining",   hard: "Reservation", category: "Places" },
+  { word: "Bridge",     easy: "Cross",      medium: "Structure", hard: "Span",      category: "Places" },
+  { word: "Mall",       easy: "Shopping",   medium: "Stores",   hard: "Coupon",     category: "Places" },
+
+  // ── More Music ──────────────────────────────────────────
+  { word: "Flute",      easy: "Wind",       medium: "Instrument", hard: "Breath",   category: "Music" },
+  { word: "Cello",      easy: "Strings",    medium: "Orchestra", hard: "Sit",       category: "Music" },
+  { word: "Harp",       easy: "Strings",    medium: "Pluck",    hard: "Angel",      category: "Music" },
 ];
 
 module.exports = { WORDS };

@@ -871,7 +871,7 @@ io.on("connection", (socket) => {
     if (Number.isFinite(opts.imposters)) o.imposters = Math.min(3, Math.max(1, Math.round(opts.imposters)));
     if (Number.isFinite(opts.rounds)) o.rounds = Math.min(20, Math.max(1, Math.round(opts.rounds)));
     if (Number.isFinite(opts.clueSeconds)) o.clueSeconds = Math.min(120, Math.max(10, opts.clueSeconds));
-    if (Number.isFinite(opts.voteSeconds)) o.voteSeconds = Math.min(180, Math.max(15, opts.voteSeconds));
+    if (Number.isFinite(opts.voteSeconds)) o.voteSeconds = Math.min(300, Math.max(15, opts.voteSeconds));
     broadcastRoom(room);
   });
 

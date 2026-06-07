@@ -592,25 +592,20 @@ function renderVote(data) {
   $("btn-end-game-vote").classList.toggle("hidden", !isHost());
   $("btn-finish-vote").classList.toggle("hidden", !isHost());
 
-  // Render list in the order the server sends (which mirrors the round's
-  // clue turn order — top is the first player to have clued).
+  // Build the collapsible "previous rounds" panel (skips the current round —
+  // that's already shown next to each name in the vote rows).
+  renderHistoryPanel(data);
+
+  // Vote rows: clean — just the name + this round's clue (no chips).
   const list = $("vote-clues");
   list.innerHTML = "";
   data.players.forEach((p) => {
     const isMe = p.id === playerId;
     const li = document.createElement("li");
     li.className = "vote-row" + (isMe ? " self" : "");
-    // Cumulative history: e.g. "R1: underwater (3rd) · R2: dumbbell (1st)"
-    const history = (data.clueHistory && data.clueHistory[p.id]) || [];
-    const historyHtml = history.length
-      ? `<div class="vote-history">${history
-          .map((h) => {
-            const pos = h.position ? ` <span class="hist-pos">(${ordinal(h.position)})</span>` : "";
-            return `<span class="hist-chip">R${h.round}: ${escapeHtml(h.clue)}${pos}</span>`;
-          })
-          .join("")}</div>`
-      : "";
-    li.innerHTML = `<span class="vote-row-main"><span>${escapeHtml(p.name)}${isMe ? " (you)" : ""}</span>${historyHtml}</span>`;
+    const clue = data.clues[p.id] !== undefined ? data.clues[p.id] : "—";
+    li.innerHTML = `<span>${escapeHtml(p.name)}${isMe ? " (you)" : ""}</span>
+      <span class="clue-word">${escapeHtml(clue)}</span>`;
     if (!isMe && !elim) {
       li.onclick = () => {
         myVote = p.id;
@@ -623,6 +618,80 @@ function renderVote(data) {
     list.appendChild(li);
   });
 }
+
+// Build the per-round answer-order panel from clueHistory. Hidden until the
+// user taps the "Show previous rounds" button.
+function renderHistoryPanel(data) {
+  const btn = $("btn-history");
+  const panel = $("history-panel");
+  const history = data.clueHistory || {};
+  const nameById = {};
+  data.players.forEach((p) => (nameById[p.id] = p.name));
+  state.players.forEach((p) => { if (!nameById[p.id]) nameById[p.id] = p.name; });
+
+  // Group every history entry by round + figure out the current (max) round.
+  const byRound = {};
+  let currentRound = 0;
+  for (const pid in history) {
+    for (const h of history[pid]) {
+      if (h.round > currentRound) currentRound = h.round;
+      (byRound[h.round] = byRound[h.round] || []).push({
+        pid, name: nameById[pid] || "?", clue: h.clue, position: h.position,
+      });
+    }
+  }
+  // Drop the current round — it's already on the vote rows.
+  delete byRound[currentRound];
+  // Sort each round's entries by position (1st, 2nd, …).
+  for (const r in byRound) byRound[r].sort((a, b) => (a.position || 99) - (b.position || 99));
+  const rounds = Object.keys(byRound).map(Number).sort((a, b) => a - b);
+
+  if (rounds.length === 0) {
+    btn.classList.add("hidden");
+    panel.classList.remove("open");
+    panel.innerHTML = "";
+    return;
+  }
+
+  let html = '<div class="history-inner">';
+  for (const r of rounds) {
+    html += `<div class="round-block"><div class="round-title">Round ${r} · answer order</div>`;
+    for (const e of byRound[r]) {
+      const isMe = e.pid === playerId;
+      const skipClass = e.clue === "—" ? "skip" : "";
+      const cluetext = e.clue === "—" ? "— skipped" : escapeHtml(e.clue);
+      const nameHtml = isMe
+        ? `<b>${escapeHtml(e.name)} (you)</b>`
+        : escapeHtml(e.name);
+      html += `<div class="answer-row">
+        <span class="pos">${e.position ? ordinal(e.position) : ""}</span>
+        <span class="ans-name">${nameHtml}</span>
+        <span class="ans-clue ${skipClass}">${cluetext}</span>
+      </div>`;
+    }
+    html += "</div>";
+  }
+  html += "</div>";
+  panel.innerHTML = html;
+  // Reset to collapsed when a new vote phase starts.
+  panel.classList.remove("open");
+  btn.classList.remove("open", "hidden");
+  setHistoryBtnLabel(false);
+}
+
+function setHistoryBtnLabel(open) {
+  const btn = $("btn-history");
+  btn.innerHTML = (open ? "📜 Hide previous rounds " : "📜 Show previous rounds ")
+    + '<span class="chev">▾</span>';
+}
+
+$("btn-history").onclick = () => {
+  const panel = $("history-panel");
+  const btn = $("btn-history");
+  const open = panel.classList.toggle("open");
+  btn.classList.toggle("open", open);
+  setHistoryBtnLabel(open);
+};
 
 // ── Results ────────────────────────────────────────────────
 function renderResults(data) {
