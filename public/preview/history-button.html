@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Preview — Previous-rounds button</title>
+  <style>
+    :root {
+      --bg: #0f1226; --card: #1e2342; --card2: #262c50;
+      --accent: #6c5cff; --accent2: #8b7bff; --good: #28c281; --warn: #ffb340; --bad: #ff5d6c;
+      --text: #eef0ff; --muted: #9aa0c8; --line: #2e335a;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(1200px 600px at 50% -10%, #20264d 0%, var(--bg) 55%);
+      color: var(--text); min-height: 100vh; padding: 18px 14px 60px;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .topnav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .topnav a { color: var(--accent2); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .preview-tag { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--warn); border: 1px solid rgba(255,179,64,0.4); padding: 4px 8px; border-radius: 999px; }
+
+    .phase-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 14px; }
+    .phase-tag { background: var(--warn); color: #2a1c00; padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+    .timer-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .timer-bar { height: 8px; background: #171b34; border-radius: 999px; overflow: hidden; flex: 1; }
+    .timer-fill { height: 100%; width: 72%; background: linear-gradient(90deg, var(--good), var(--warn)); }
+    .timer-seconds { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; font-size: 14px; color: var(--accent2); min-width: 38px; text-align: right; }
+    .imp-hint { background: rgba(108,92,255,0.12); border: 1px solid rgba(108,92,255,0.45); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; text-align: center; font-size: 14px; }
+    .imp-hint b { color: var(--accent2); }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+
+    /* The new button */
+    .history-btn {
+      width: 100%; margin: 0 0 14px; padding: 13px; border: 1px solid var(--line);
+      background: var(--card2); color: var(--text); border-radius: 12px; font-weight: 700; font-size: 15px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.12s, border 0.12s;
+    }
+    .history-btn:hover { border-color: var(--accent); }
+    .history-btn .chev { transition: transform 0.2s; color: var(--accent2); }
+    .history-btn.open .chev { transform: rotate(180deg); }
+
+    /* The collapsible panel */
+    .history-panel { overflow: hidden; max-height: 0; transition: max-height 0.3s ease; margin-bottom: 14px; }
+    .history-panel.open { max-height: 1200px; }
+    .history-inner { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .round-block { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+    .round-block:last-child { border-bottom: none; }
+    .round-title { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .answer-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+    .pos { font-family: ui-monospace, monospace; font-size: 12px; color: var(--accent2); min-width: 26px; font-weight: 700; }
+    .ans-name { flex: 1; }
+    .ans-name b { font-weight: 600; }
+    .ans-clue { color: var(--warn); font-weight: 700; }
+    .ans-clue.skip { color: var(--muted); font-weight: 400; font-style: italic; }
+
+    /* Vote list (clean — no chips) */
+    .vote-list { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 10px; }
+    .vote-row { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .vote-row.self { opacity: 0.55; cursor: default; }
+    .vote-row .this-clue { color: var(--warn); font-weight: 700; }
+    .vote-row.self .this-clue { color: var(--muted); }
+    .skip-btn { width: 100%; margin-top: 10px; padding: 13px; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 12px; font-weight: 600; }
+    h3 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin: 18px 0 8px; }
+    .note { background: rgba(40,194,129,0.08); border: 1px solid rgba(40,194,129,0.3); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--muted); margin-top: 24px; }
+    .note b { color: var(--good); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topnav">
+      <a href="index.html">← previews</a>
+      <span class="preview-tag">Preview only · not in the game</span>
+    </div>
+
+    <div class="phase-head">
+      <span class="phase-tag">Vote · Round 3</span>
+      <span class="muted small">3/5 voted</span>
+    </div>
+    <div class="timer-row">
+      <div class="timer-bar"><div class="timer-fill"></div></div>
+      <span class="timer-seconds">42s</span>
+    </div>
+    <div class="imp-hint">✅ You're INNOCENT — your word: <b>Astronaut</b></div>
+
+    <!-- THE NEW BUTTON -->
+    <button class="history-btn" id="histBtn" onclick="toggleHist()">
+      📜 Show previous rounds <span class="chev" id="chev">▾</span>
+    </button>
+
+    <!-- Collapsible history panel -->
+    <div class="history-panel" id="histPanel">
+      <div class="history-inner">
+        <div class="round-block">
+          <div class="round-title">Round 1 · answer order</div>
+          <div class="answer-row"><span class="pos">1st</span><span class="ans-name">RoboClue</span><span class="ans-clue">launch</span></div>
+          <div class="answer-row"><span class="pos">2nd</span><span class="ans-name">Botley</span><span class="ans-clue">space</span></div>
+          <div class="answer-row"><span class="pos">3rd</span><span class="ans-name"><b>rash kash (you)</b></span><span class="ans-clue">rocket</span></div>
+          <div class="answer-row"><span class="pos">4th</span><span class="ans-name">momu</span><span class="ans-clue">moon</span></div>
+          <div class="answer-row"><span class="pos">5th</span><span class="ans-name">zee</span><span class="ans-clue skip">— skipped</span></div>
+        </div>
+        <div class="round-block">
+          <div class="round-title">Round 2 · answer order</div>
+          <div class="answer-row"><span class="pos">1st</span><span class="ans-name">momu</span><span class="ans-clue">orbit</span></div>
+          <div class="answer-row"><span class="pos">2nd</span><span class="ans-name"><b>rash kash (you)</b></span><span class="ans-clue">helmet</span></div>
+          <div class="answer-row"><span class="pos">3rd</span><span class="ans-name">zee</span><span class="ans-clue">gravity</span></div>
+          <div class="answer-row"><span class="pos">4th</span><span class="ans-name">RoboClue</span><span class="ans-clue">station</span></div>
+          <div class="answer-row"><span class="pos">5th</span><span class="ans-name">Botley</span><span class="ans-clue">suit</span></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="muted small">Who's the imposter? Tap a player to vote them out.</p>
+    <ul class="vote-list">
+      <li class="vote-row"><span>momu</span><span class="this-clue">launchpad</span></li>
+      <li class="vote-row"><span>zee</span><span class="this-clue">float</span></li>
+      <li class="vote-row self"><span>rash kash (you)</span><span class="this-clue">capsule</span></li>
+      <li class="vote-row"><span>RoboClue</span><span class="this-clue">cosmos</span></li>
+      <li class="vote-row"><span>Botley</span><span class="this-clue">nasa</span></li>
+    </ul>
+    <button class="skip-btn">⏭️ Skip — don't vote anyone</button>
+
+    <div class="note">
+      <b>What changed in this preview:</b> the vote rows now show only <b>this round's</b> clue.
+      All earlier rounds are tucked behind the <b>📜 Show previous rounds</b> button up top —
+      tap it to expand the full answer order per round, tap again to hide. Keeps the screen clean
+      with lots of players + rounds.
+    </div>
+  </div>
+
+  <script>
+    function toggleHist() {
+      const panel = document.getElementById('histPanel');
+      const btn = document.getElementById('histBtn');
+      const open = panel.classList.toggle('open');
+      btn.classList.toggle('open', open);
+      btn.querySelector('.chev').textContent = open ? '▴' : '▾';
+      document.getElementById('histBtn').childNodes[0].textContent = open ? '📜 Hide previous rounds ' : '📜 Show previous rounds ';
+    }
+  </script>
+</body>
+</html>
