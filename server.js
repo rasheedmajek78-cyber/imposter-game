@@ -6,7 +6,7 @@ const path = require("path");
 const http = require("http");
 const express = require("express");
 const { Server } = require("socket.io");
-const { WORDS } = require("./words");
+const { WORDS, CATEGORIES } = require("./words");
 
 const app = express();
 const server = http.createServer(app);
@@ -58,11 +58,18 @@ function makeId() {
 
 // ── Word selection with NO REPEATS within a room ───────────
 function pickWord(room) {
-  let pool = WORDS.filter((w) => !room.usedWords.has(w.word));
+  // Allowed categories: empty option array = all of them.
+  const allowed = room.options.wordCategories;
+  const inAllowed = (w) => !allowed || allowed.length === 0 || allowed.includes(w.category);
+
+  let pool = WORDS.filter((w) => inAllowed(w) && !room.usedWords.has(w.word));
   if (pool.length === 0) {
-    // Whole bank used — reset and start fresh so play can continue.
+    // Whole filtered bank used — reset and start fresh within the same filter.
     room.usedWords.clear();
-    pool = WORDS.slice();
+    pool = WORDS.filter(inAllowed);
+    // Safety net: if the host's filter produced no words at all (shouldn't
+    // happen because the UI requires ≥1 category), fall back to the full bank.
+    if (pool.length === 0) pool = WORDS.slice();
   }
   const chosen = pool[Math.floor(Math.random() * pool.length)];
   room.usedWords.add(chosen.word);
@@ -150,6 +157,7 @@ function broadcastRoom(room) {
     players: publicPlayers(room),
     minPlayers: MIN_PLAYERS,
     roundNumber: room.game ? room.game.roundNumber : 0,
+    categories: CATEGORIES, // available category list for the host's selector
   };
   io.to(room.code).emit("room", base);
 }
@@ -245,7 +253,8 @@ function sendRole(room, p) {
     // variant they receive (easy / medium / hard).
     hint: hintFor(g, room.options.hintDifficulty),
     hintDifficulty: room.options.hintDifficulty,
-    category: g.category,
+    // Never send the category — it would narrow the imposter's guesses too much,
+    // and the innocents don't need it either (they already have the word).
     imposterCount: g.imposterIds.length,
     fellowImposters,
     canGuess: isImposter,
@@ -366,11 +375,14 @@ function submitClue(room, player, clueRaw) {
   });
   clearTimer(room);
 
-  // ⭐ If an imposter types the secret word VERBATIM as their clue, they win.
-  // Innocents typing the word is a giveaway but doesn't end the game.
+  // ⭐ Word said verbatim → imposters win immediately.
+  //   - Imposter typing it: classic "guess" win (they were ready to commit).
+  //   - Innocent typing it: a critical "leak" — they've handed the word to the
+  //     imposters, so the imposter side wins right there.
   const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (g.imposterIds.includes(player.id) && norm(clue) === norm(g.word)) {
-    endGame(room, "imposters", "guess", {
+  if (norm(clue) === norm(g.word)) {
+    const wasImp = g.imposterIds.includes(player.id);
+    endGame(room, "imposters", wasImp ? "guess" : "leaked", {
       guesserId: player.id,
       guesserName: player.name,
       tally: {},
@@ -763,6 +775,7 @@ io.on("connection", (socket) => {
         caughtImposterGuess: false,   // voted-out imposter gets one final guess
         caughtGuessSeconds: 20,       // how long they have to guess
         showVoters: true,             // round results show who voted for whom
+        wordCategories: [],           // empty array = all categories allowed
       },
       usedWords: new Set(),
       players: [],
@@ -865,6 +878,12 @@ io.on("connection", (socket) => {
     if (typeof opts.caughtImposterGuess === "boolean") o.caughtImposterGuess = opts.caughtImposterGuess;
     if (Number.isFinite(opts.caughtGuessSeconds)) o.caughtGuessSeconds = Math.min(60, Math.max(5, opts.caughtGuessSeconds));
     if (typeof opts.showVoters === "boolean") o.showVoters = opts.showVoters;
+    if (Array.isArray(opts.wordCategories)) {
+      // Keep only known categories. Empty array = "all categories allowed".
+      const valid = opts.wordCategories.filter((c) => typeof c === "string" && CATEGORIES.includes(c));
+      // Don't let the host filter every category away — fall back to "all" if they do.
+      o.wordCategories = valid.length === 0 ? [] : valid;
+    }
     if (opts.tiebreakerWinner === "innocent" || opts.tiebreakerWinner === "imposter")
       o.tiebreakerWinner = opts.tiebreakerWinner;
     if (opts.language === "en") o.language = opts.language;

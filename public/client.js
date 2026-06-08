@@ -129,6 +129,58 @@ bindSegmented("opt-difficulty");
 const segValue = (containerId) =>
   $(containerId).querySelector(".seg-btn.active")?.dataset.val;
 
+// ── Category selector (host) ───────────────────────────────
+$("btn-toggle-cats").onclick = () => {
+  const panel = $("cat-panel");
+  const btn = $("btn-toggle-cats");
+  const open = panel.classList.toggle("open");
+  btn.classList.toggle("open", open);
+  btn.querySelector(".chev").textContent = open ? "▴" : "▾";
+};
+$("cat-panel").addEventListener("click", (e) => {
+  const t = e.target;
+  if (t.classList.contains("cat-action")) {
+    const cats = state.categories || [];
+    if (t.dataset.act === "all") emitCategories([]); // empty = all
+    else if (t.dataset.act === "clear") emitCategories([cats[0]]); // force min 1
+    else if (t.dataset.act === "random") {
+      const n = Math.max(1, Math.min(cats.length, parseInt($("opt-random-n").value, 10) || 5));
+      const shuffled = cats.slice().sort(() => Math.random() - 0.5);
+      emitCategories(shuffled.slice(0, n));
+    }
+  } else if (t.classList.contains("cat-chip")) {
+    const cats = state.categories || [];
+    const cur = state.options.wordCategories || [];
+    const effective = cur.length === 0 ? cats.slice() : cur.slice();
+    const cat = t.dataset.cat;
+    if (effective.includes(cat)) {
+      if (effective.length <= 1) return; // never drop to zero
+      const next = effective.filter((c) => c !== cat);
+      emitCategories(next.length === cats.length ? [] : next);
+    } else {
+      const next = effective.concat([cat]);
+      emitCategories(next.length === cats.length ? [] : next);
+    }
+  }
+});
+function emitCategories(arr) {
+  socket.emit("set-options", { wordCategories: arr });
+}
+function renderCategoryUI() {
+  const cats = (state.categories || []).slice();
+  const sel = state.options && state.options.wordCategories || [];
+  const effectiveSel = sel.length === 0 ? cats : sel;
+  const grid = $("cat-grid");
+  if (!grid) return;
+  grid.innerHTML = cats.map((c) => {
+    const on = effectiveSel.includes(c);
+    return `<button type="button" class="cat-chip${on ? " selected" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`;
+  }).join("");
+  $("cats-summary").textContent =
+    sel.length === 0 ? `All ${cats.length} categories`
+                     : `${sel.length} of ${cats.length} categories selected`;
+}
+
 function pushOptions() {
   socket.emit("set-options", {
     language: $("opt-language").value,
@@ -186,6 +238,7 @@ function renderLobby() {
     $("opt-language").value = o.language || "en";
     setSegmented("opt-imposters", String(o.imposters || 1));
     setSegmented("opt-tiebreak", o.tiebreakerWinner || "innocent");
+    renderCategoryUI();
     $("opt-rounds").value = o.rounds; $("opt-rounds-val").textContent = o.rounds;
     $("opt-clue").value = o.clueSeconds; $("opt-clue-val").textContent = o.clueSeconds;
     $("opt-vote").value = o.voteSeconds; $("opt-vote-val").textContent = o.voteSeconds;
@@ -319,6 +372,7 @@ socket.on("room", (data) => {
   state.players = data.players;
   state.options = data.options;
   state.minPlayers = data.minPlayers;
+  state.categories = data.categories || state.categories || [];
 
   // Drive screen based on server state, unless we're mid private-role view.
   if (data.state === "lobby") show("lobby"), renderLobby();
@@ -413,7 +467,8 @@ function renderRole() {
     $("role-title").textContent = "Your secret word";
     $("role-word").className = "role-word";
     $("role-word").textContent = r.word;
-    $("role-sub").innerHTML = `<span class="small">Category: ${escapeHtml(r.category)} · ${imps} imposter${imps > 1 ? "s" : ""} among you</span>`;
+    // Don't reveal the category here — keeps the imposter clueless too if they peek.
+    $("role-sub").innerHTML = `<span class="small">${imps} imposter${imps > 1 ? "s" : ""} among you</span>`;
   }
 }
 
@@ -586,8 +641,10 @@ function renderVote(data) {
   $("vote-progress").textContent = "";
   startTimer(data.deadlineTs, data.voteSeconds, "vote-timer-fill");
 
-  // Vote-skip is permanent; only hide it from spectators.
+  // Vote-skip is permanent; only hide it from spectators. Also clear its
+  // selected state so the highlight doesn't carry over from a previous round.
   $("btn-skip-vote").classList.toggle("hidden", elim);
+  $("btn-skip-vote").classList.remove("selected");
   // End-game button + Finish-vote-now button are visible to the host.
   $("btn-end-game-vote").classList.toggle("hidden", !isHost());
   $("btn-finish-vote").classList.toggle("hidden", !isHost());
@@ -611,6 +668,9 @@ function renderVote(data) {
         myVote = p.id;
         socket.emit("vote", { targetId: p.id });
         [...list.children].forEach((c) => c.classList.remove("selected"));
+        // Also clear skip's selected state — they can freely switch back
+        // and forth between skip and any candidate.
+        $("btn-skip-vote").classList.remove("selected");
         li.classList.add("selected");
         $("vote-done").classList.remove("hidden");
       };
@@ -740,6 +800,8 @@ function renderGameOver(data) {
     caught: "All imposters were voted out.",
     outnumber: "The imposters reached the innocents.",
     guess: `${data.guesserName || "An imposter"} guessed the word!`,
+    lastguess: `${data.guesserName || "An imposter"} pulled off the last-guess steal!`,
+    leaked: `${data.guesserName || "An innocent"} accidentally said the word out loud!`,
     roundcap: "The round limit was reached.",
   }[data.reason] || "";
 
@@ -858,10 +920,13 @@ $("btn-finish-vote").onclick = () => {
 
 // Skip vote — abstain.
 $("btn-skip-vote").onclick = () => {
+  if (amEliminated()) return;
   socket.emit("vote", { targetId: "__skip__" });
-  // Clear any selected row and show the locked-in note.
+  // Mark skip as the current selection (don't hide it!), and clear any player
+  // row that was previously selected. The button stays visible so the user can
+  // freely switch between skip and any candidate.
   document.querySelectorAll("#vote-clues .vote-row.selected").forEach((c) => c.classList.remove("selected"));
-  $("btn-skip-vote").classList.add("hidden");
+  $("btn-skip-vote").classList.add("selected");
   $("vote-done").classList.remove("hidden");
 };
 

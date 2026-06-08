@@ -108,23 +108,30 @@ async function scenarioGuessCorrect() {
   close(ctx);
 }
 
-async function scenarioInnocentWordDoesntEndGame() {
-  console.log("\n── Innocent typing the word doesn't end the game ──");
+async function scenarioInnocentLeakEndsGame() {
+  console.log("\n── Innocent typing the word ⇒ imposters win (leak) ──");
   const ctx = await makeRoom(3, { imposters: 1, clueSeconds: 60, voteSeconds: 60 });
+  // Strip makeRoom's default auto-clue and install our own that uses role data.
   ctx.clients.forEach((s) => s.removeAllListeners("turn"));
+  let theWord = null;
+  let innIdx = -1;
+  ctx.clients.forEach((s, i) => s.on("role", (r) => {
+    if (r && !r.isImposter) {
+      theWord = r.word;
+      if (innIdx === -1) innIdx = i;
+    }
+  }));
+  ctx.clients.forEach((s, i) => s.on("turn", (t) => {
+    if (t.currentId !== ctx.ids[i]) return;
+    if (i === innIdx && theWord) s.emit("clue", { clue: theWord });
+    else s.emit("clue", { clue: "c" + i });
+  }));
+  const rp = onceResults(ctx.clients[0]);
   ctx.clients[0].emit("start");
-  await sleep(400);
-  const imp = impIndex(ctx.roles);
-  const inn = [0, 1, 2].find((i) => i !== imp);
-  const theWord = ctx.roles.find((r) => r && !r.isImposter).word;
-  let endedEarly = false;
-  ctx.clients[0].on("results", (d) => { if (d.type === "gameover") endedEarly = true; });
-  // Only the innocent submits the word. Imposter never gets a turn (clue timer is long).
-  ctx.clients[inn].on("turn", (t) => {
-    if (t.currentId === ctx.ids[inn]) ctx.clients[inn].emit("clue", { clue: theWord });
-  });
-  await sleep(2500);
-  check(!endedEarly, "innocent typing the secret word does NOT end the game");
+  const r = await Promise.race([rp, sleep(10000).then(() => null)]);
+  check(!!r, "game ended after the innocent leaked the word");
+  check(r && r.type === "gameover" && r.winner === "imposters" && r.reason === "leaked",
+    `imposters win on leak (${r && r.winner}/${r && r.reason})`);
   close(ctx);
 }
 
@@ -555,11 +562,29 @@ async function scenarioHostStaysOnDisconnect() {
   close(ctx);
 }
 
+async function scenarioCategoryFilter() {
+  console.log("\n── Host category filter restricts the word pool ──");
+  const { WORDS } = require("./words");
+  const ctx = await makeRoom(3, { imposters: 1, wordCategories: ["Brands ™️"], clueSeconds: 10, voteSeconds: 10 });
+  ctx.mode = "catch";
+  const rp = onceResults(ctx.clients[0]);
+  ctx.clients[0].emit("start");
+  const r = await Promise.race([rp, sleep(20000).then(() => null)]);
+  check(!!r, "category-filtered game ran to completion");
+  if (r) {
+    check(typeof r.word === "string" && r.word.length > 0, `got a word: "${r && r.word}"`);
+    const entry = WORDS.find((x) => x.word === r.word);
+    check(entry && entry.category === "Brands ™️",
+      `word "${r.word}" is from the Brands ™️ category (got ${entry && entry.category})`);
+  }
+  close(ctx);
+}
+
 async function main() {
   await scenarioCatch();
   await scenarioParity();
   await scenarioGuessCorrect();
-  await scenarioInnocentWordDoesntEndGame();
+  await scenarioInnocentLeakEndsGame();
   await scenarioImposters(false);
   await scenarioImposters(true);
   await scenarioTie(false);
@@ -585,6 +610,7 @@ async function main() {
   await scenarioReconnectMidClueResendsTurn();
   await scenarioTurnOrderInTurnEvent();
   await scenarioAdminFinishVote();
+  await scenarioCategoryFilter();
   console.log(failures === 0 ? "\n✅ ALL FEATURE CHECKS PASSED" : `\n❌ ${failures} CHECK(S) FAILED`);
   process.exit(failures === 0 ? 0 : 1);
 }

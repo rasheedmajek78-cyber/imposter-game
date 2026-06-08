@@ -49,6 +49,20 @@
       <div id="host-controls" class="card hidden">
         <h3>Settings <span class="muted">(host)</span></h3>
 
+        <label class="field-label">Word Categories</label>
+        <button id="btn-toggle-cats" class="history-btn" type="button" style="margin-bottom:6px">
+          <span id="cats-summary">All categories</span> <span class="chev">▾</span>
+        </button>
+        <div id="cat-panel" class="cat-panel">
+          <div class="cat-actions">
+            <button type="button" class="cat-action" data-act="all">All</button>
+            <button type="button" class="cat-action" data-act="clear">Clear</button>
+            <input id="opt-random-n" type="number" min="1" max="50" value="5" class="cat-random-n" />
+            <button type="button" class="cat-action accent" data-act="random">🎲 Random</button>
+          </div>
+          <div id="cat-grid" class="cat-grid"></div>
+        </div>
+
         <label class="field-label" for="opt-language">Word List Language</label>
         <select id="opt-language" class="select">
           <option value="en">English</option>

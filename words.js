@@ -271,6 +271,128 @@ const WORDS = [
   { word: "Flute",      easy: "Wind",       medium: "Instrument", hard: "Breath",   category: "Music" },
   { word: "Cello",      easy: "Strings",    medium: "Orchestra", hard: "Sit",       category: "Music" },
   { word: "Harp",       easy: "Strings",    medium: "Pluck",    hard: "Angel",      category: "Music" },
+
+  // ── Movies 🎬 ───────────────────────────────────────────
+  { word: "Titanic",    easy: "Ship",       medium: "Romance",  hard: "Iceberg",    category: "Movies 🎬" },
+  { word: "Avatar",     easy: "Blue",       medium: "Alien",    hard: "Forest",     category: "Movies 🎬" },
+  { word: "Inception",  easy: "Dream",      medium: "Mind",     hard: "Spinning",   category: "Movies 🎬" },
+  { word: "Jaws",       easy: "Shark",      medium: "Beach",    hard: "Fin",        category: "Movies 🎬" },
+  { word: "Frozen",     easy: "Princess",   medium: "Sisters",  hard: "Snowman",    category: "Movies 🎬" },
+  { word: "Avengers",   easy: "Marvel",     medium: "Heroes",   hard: "Assemble",   category: "Movies 🎬" },
+  { word: "Joker",      easy: "Clown",      medium: "Gotham",   hard: "Smile",      category: "Movies 🎬" },
+  { word: "Rocky",      easy: "Boxer",      medium: "Stairs",   hard: "Adrian",     category: "Movies 🎬" },
+  { word: "Shrek",      easy: "Ogre",       medium: "Swamp",    hard: "Donkey",     category: "Movies 🎬" },
+  { word: "Matrix",     easy: "Pills",      medium: "Hacker",   hard: "Neo",        category: "Movies 🎬" },
+
+  // ── TV Shows 📺 ─────────────────────────────────────────
+  { word: "Friends",    easy: "Sitcom",     medium: "Coffee",   hard: "Couch",      category: "TV Shows 📺" },
+  { word: "Sherlock",   easy: "Detective",  medium: "Mystery",  hard: "Watson",     category: "TV Shows 📺" },
+  { word: "Pokemon",    easy: "Trainer",    medium: "Catch",    hard: "Pikachu",    category: "TV Shows 📺" },
+  { word: "Spongebob",  easy: "Underwater", medium: "Pineapple", hard: "Krabs",     category: "TV Shows 📺" },
+  { word: "Simpsons",   easy: "Yellow",     medium: "Springfield", hard: "Doh",     category: "TV Shows 📺" },
+  { word: "Survivor",   easy: "Island",     medium: "Tribe",    hard: "Torch",      category: "TV Shows 📺" },
+  { word: "Lost",       easy: "Island",     medium: "Crash",    hard: "Hatch",      category: "TV Shows 📺" },
+  { word: "Seinfeld",   easy: "Sitcom",     medium: "NYC",      hard: "Nothing",    category: "TV Shows 📺" },
+  { word: "Heroes",     easy: "Powers",     medium: "Saving",   hard: "Cheerleader", category: "TV Shows 📺" },
+  { word: "Office",     easy: "Workplace",  medium: "Paper",    hard: "Cubicle",    category: "TV Shows 📺" },
+
+  // ── Famous People ⭐ ───────────────────────────────────
+  { word: "Einstein",   easy: "Physics",    medium: "Genius",   hard: "Relativity", category: "Famous People ⭐" },
+  { word: "Beyonce",    easy: "Singer",     medium: "Diva",     hard: "Stage",      category: "Famous People ⭐" },
+  { word: "Newton",     easy: "Apple",      medium: "Gravity",  hard: "Physics",    category: "Famous People ⭐" },
+  { word: "Picasso",    easy: "Painter",    medium: "Cubism",   hard: "Spanish",    category: "Famous People ⭐" },
+  { word: "Shakespeare", easy: "Plays",     medium: "English",  hard: "Quill",      category: "Famous People ⭐" },
+  { word: "Beethoven",  easy: "Composer",   medium: "Symphony", hard: "Deaf",       category: "Famous People ⭐" },
+  { word: "Lincoln",    easy: "President",  medium: "Beard",    hard: "Honest",     category: "Famous People ⭐" },
+  { word: "Cleopatra",  easy: "Egyptian",   medium: "Queen",    hard: "Asp",        category: "Famous People ⭐" },
+  { word: "Gandhi",     easy: "India",      medium: "Peace",    hard: "Glasses",    category: "Famous People ⭐" },
+  { word: "Mandela",    easy: "African",    medium: "Freedom",  hard: "Robben",     category: "Famous People ⭐" },
+
+  // ── Football Players ⚽ ─────────────────────────────────
+  { word: "Messi",      easy: "Argentina",  medium: "Magician", hard: "Barcelona",  category: "Football Players ⚽" },
+  { word: "Ronaldo",    easy: "Portugal",   medium: "Forward",  hard: "Siu",        category: "Football Players ⚽" },
+  { word: "Neymar",     easy: "Brazil",     medium: "Skills",   hard: "Paris",      category: "Football Players ⚽" },
+  { word: "Maradona",   easy: "Argentina",  medium: "Legend",   hard: "Hand",       category: "Football Players ⚽" },
+  { word: "Pele",       easy: "Brazil",     medium: "King",     hard: "Three",      category: "Football Players ⚽" },
+  { word: "Mbappe",     easy: "France",     medium: "Speed",    hard: "Young",      category: "Football Players ⚽" },
+  { word: "Beckham",    easy: "England",    medium: "Free",     hard: "Spice",      category: "Football Players ⚽" },
+  { word: "Zidane",     easy: "France",     medium: "Headbutt", hard: "Bald",       category: "Football Players ⚽" },
+  { word: "Salah",      easy: "Egypt",      medium: "Liverpool", hard: "Mo",        category: "Football Players ⚽" },
+  { word: "Haaland",    easy: "Norway",     medium: "Striker",  hard: "Robot",      category: "Football Players ⚽" },
+
+  // ── Famous Landmarks 🗼 ────────────────────────────────
+  { word: "Eiffel Tower", easy: "Paris",    medium: "Iron",     hard: "Romance",    category: "Famous Landmarks 🗼" },
+  { word: "Pyramids",   easy: "Egypt",      medium: "Pharaoh",  hard: "Sand",       category: "Famous Landmarks 🗼" },
+  { word: "Colosseum",  easy: "Rome",       medium: "Arena",    hard: "Gladiator",  category: "Famous Landmarks 🗼" },
+  { word: "Stonehenge", easy: "England",    medium: "Stones",   hard: "Druids",     category: "Famous Landmarks 🗼" },
+  { word: "Taj Mahal",  easy: "India",      medium: "Marble",   hard: "Love",       category: "Famous Landmarks 🗼" },
+  { word: "Statue Liberty", easy: "America", medium: "Torch",   hard: "Harbor",     category: "Famous Landmarks 🗼" },
+  { word: "Big Ben",    easy: "London",     medium: "Clock",    hard: "Westminster", category: "Famous Landmarks 🗼" },
+  { word: "Sphinx",     easy: "Egypt",      medium: "Lion",     hard: "Riddle",     category: "Famous Landmarks 🗼" },
+  { word: "Mount Rushmore", easy: "USA",    medium: "Presidents", hard: "Carved",   category: "Famous Landmarks 🗼" },
+  { word: "Great Wall", easy: "China",      medium: "Defense",  hard: "Dynasty",    category: "Famous Landmarks 🗼" },
+
+  // ── Countries & Cities 🗺️ ──────────────────────────────
+  { word: "Paris",      easy: "France",     medium: "Romance",  hard: "Baguette",   category: "Countries & Cities 🗺️" },
+  { word: "Tokyo",      easy: "Japan",      medium: "Anime",    hard: "Neon",       category: "Countries & Cities 🗺️" },
+  { word: "London",     easy: "England",    medium: "Tea",      hard: "Foggy",      category: "Countries & Cities 🗺️" },
+  { word: "New York",   easy: "America",    medium: "Subway",   hard: "Apple",      category: "Countries & Cities 🗺️" },
+  { word: "Rome",       easy: "Italy",      medium: "Empire",   hard: "Vatican",    category: "Countries & Cities 🗺️" },
+  { word: "Sydney",     easy: "Australia",  medium: "Opera",    hard: "Harbor",     category: "Countries & Cities 🗺️" },
+  { word: "Cairo",      easy: "Egypt",      medium: "Nile",     hard: "Bazaar",     category: "Countries & Cities 🗺️" },
+  { word: "Rio",        easy: "Brazil",     medium: "Beach",    hard: "Carnival",   category: "Countries & Cities 🗺️" },
+  { word: "Moscow",     easy: "Russia",     medium: "Red",      hard: "Kremlin",    category: "Countries & Cities 🗺️" },
+  { word: "Dubai",      easy: "Emirates",   medium: "Luxury",   hard: "Burj",       category: "Countries & Cities 🗺️" },
+
+  // ── Video Games 🎮 ─────────────────────────────────────
+  { word: "Mario",      easy: "Plumber",    medium: "Mushroom", hard: "Jump",       category: "Video Games 🎮" },
+  { word: "Tetris",     easy: "Blocks",     medium: "Falling",  hard: "Rows",       category: "Video Games 🎮" },
+  { word: "Minecraft",  easy: "Blocks",     medium: "Build",    hard: "Creeper",    category: "Video Games 🎮" },
+  { word: "Fortnite",   easy: "Battle",     medium: "Royale",   hard: "Dance",      category: "Video Games 🎮" },
+  { word: "Sonic",      easy: "Hedgehog",   medium: "Rings",    hard: "Sega",       category: "Video Games 🎮" },
+  { word: "Zelda",      easy: "Hero",       medium: "Link",     hard: "Triforce",   category: "Video Games 🎮" },
+  { word: "Roblox",     easy: "Platform",   medium: "Avatar",   hard: "Robux",      category: "Video Games 🎮" },
+  { word: "Pacman",     easy: "Maze",       medium: "Yellow",   hard: "Ghosts",     category: "Video Games 🎮" },
+  { word: "Fifa",       easy: "Football",   medium: "Career",   hard: "Ultimate",   category: "Video Games 🎮" },
+  { word: "Halo",       easy: "Shooter",    medium: "Master",   hard: "Spartan",    category: "Video Games 🎮" },
+
+  // ── Superheroes 🦸 ─────────────────────────────────────
+  { word: "Batman",     easy: "Gotham",     medium: "Bruce",    hard: "Cave",       category: "Superheroes 🦸" },
+  { word: "Superman",   easy: "Krypton",    medium: "Cape",     hard: "Steel",      category: "Superheroes 🦸" },
+  { word: "Spiderman",  easy: "Web",        medium: "Peter",    hard: "Queens",     category: "Superheroes 🦸" },
+  { word: "Wonder Woman", easy: "Amazon",   medium: "Lasso",    hard: "Diana",      category: "Superheroes 🦸" },
+  { word: "Iron Man",   easy: "Tony",       medium: "Suit",     hard: "Stark",      category: "Superheroes 🦸" },
+  { word: "Hulk",       easy: "Green",      medium: "Smash",    hard: "Banner",     category: "Superheroes 🦸" },
+  { word: "Wolverine",  easy: "Claws",      medium: "Logan",    hard: "Mutant",     category: "Superheroes 🦸" },
+  { word: "Thor",       easy: "Hammer",     medium: "Asgard",   hard: "Lightning",  category: "Superheroes 🦸" },
+  { word: "Flash",      easy: "Speed",      medium: "Barry",    hard: "Lightning",  category: "Superheroes 🦸" },
+  { word: "Black Panther", easy: "Wakanda", medium: "King",     hard: "Vibranium",  category: "Superheroes 🦸" },
+
+  // ── Fruits & Vegetables 🍎 ─────────────────────────────
+  { word: "Apple",      easy: "Fruit",      medium: "Red",      hard: "Doctor",     category: "Fruits & Vegetables 🍎" },
+  { word: "Banana",     easy: "Yellow",     medium: "Curve",    hard: "Monkey",     category: "Fruits & Vegetables 🍎" },
+  { word: "Carrot",     easy: "Orange",     medium: "Bunny",    hard: "Vision",     category: "Fruits & Vegetables 🍎" },
+  { word: "Strawberry", easy: "Red",        medium: "Berry",    hard: "Jam",        category: "Fruits & Vegetables 🍎" },
+  { word: "Mango",      easy: "Tropical",   medium: "Sweet",    hard: "Pit",        category: "Fruits & Vegetables 🍎" },
+  { word: "Broccoli",   easy: "Green",      medium: "Tree",     hard: "Healthy",    category: "Fruits & Vegetables 🍎" },
+  { word: "Onion",      easy: "Tears",      medium: "Layers",   hard: "Bulb",       category: "Fruits & Vegetables 🍎" },
+  { word: "Grape",      easy: "Vine",       medium: "Cluster",  hard: "Wine",       category: "Fruits & Vegetables 🍎" },
+  { word: "Tomato",     easy: "Red",        medium: "Sauce",    hard: "Salad",      category: "Fruits & Vegetables 🍎" },
+  { word: "Orange",     easy: "Citrus",     medium: "Round",    hard: "Vitamin",    category: "Fruits & Vegetables 🍎" },
+
+  // ── Brands ™️ ──────────────────────────────────────────
+  { word: "Nike",       easy: "Shoes",      medium: "Swoosh",   hard: "Just",       category: "Brands ™️" },
+  { word: "Coca Cola",  easy: "Soda",       medium: "Red",      hard: "Santa",      category: "Brands ™️" },
+  { word: "Google",     easy: "Search",     medium: "Maps",     hard: "Doodle",     category: "Brands ™️" },
+  { word: "Facebook",   easy: "Social",     medium: "Meta",     hard: "Friends",    category: "Brands ™️" },
+  { word: "Amazon",     easy: "Shopping",   medium: "Prime",    hard: "Boxes",      category: "Brands ™️" },
+  { word: "Disney",     easy: "Magic",      medium: "Castle",   hard: "Mouse",      category: "Brands ™️" },
+  { word: "Starbucks",  easy: "Coffee",     medium: "Green",    hard: "Mermaid",    category: "Brands ™️" },
+  { word: "Tesla",      easy: "Electric",   medium: "Musk",     hard: "Plug",       category: "Brands ™️" },
 ];
 
-module.exports = { WORDS };
+// Sorted, de-duped list of every category in the bank — used by the host's
+// category selector in the lobby.
+const CATEGORIES = [...new Set(WORDS.map((w) => w.category))].sort();
+
+module.exports = { WORDS, CATEGORIES };
